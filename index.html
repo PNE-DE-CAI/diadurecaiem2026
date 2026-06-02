@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Paulistão SARESP 2026 - Ensino Médio | URE-CAIEIRAS</title>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: linear-gradient(145deg, #0a2f6c 0%, #041a3a 100%); min-height: 100vh; padding: 20px; color: #1e293b; }
+    .main-container { max-width: 1400px; margin: 0 auto; background: #0f1a24; border-radius: 48px; padding: 20px; box-shadow: 0 30px 35px rgba(0,0,0,0.5), inset 0 1px 4px rgba(255,255,200,0.1); border: 1px solid #d32f2f; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: rgba(10, 47, 108, 0.85); backdrop-filter: blur(4px); padding: 12px 24px; border-radius: 60px; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
+    .logo-area { display: flex; align-items: center; gap: 12px; }
+    .logo-area img { max-height: 50px; width: auto; background: white; border-radius: 12px; padding: 4px; }
+    .logo-area span { font-size: 1.2rem; font-weight: 600; color: #ffec9e; }
+    .title-badge { background: #d32f2f; color: white; padding: 6px 18px; border-radius: 3rem; font-weight: bold; letter-spacing: 1px; font-size: 0.9rem; }
+    .tabs-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.8rem 0; background: rgba(255,255,255,0.05); padding: 0.8rem 1rem; border-radius: 60px; }
+    .tab-btn { background: transparent; border: none; padding: 0.7rem 1.4rem; font-size: 0.95rem; font-weight: 600; cursor: pointer; border-radius: 40px; color: #e2e8f0; font-family: 'Inter', sans-serif; transition: 0.2s; }
+    .tab-btn i { margin-right: 8px; }
+    .tab-btn:hover { background: rgba(211, 47, 47, 0.3); color: white; }
+    .tab-btn.active { background: #d32f2f; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+    .tab-content { display: none; animation: fadeIn 0.3s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+    .card { background: white; border-radius: 32px; padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 8px 20px rgba(0,0,0,0.2); border: 1px solid #e0e4e9; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: #64748b; text-transform: uppercase; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 0.9rem; font-family: 'Inter', sans-serif; }
+    .btn { background: linear-gradient(135deg, #0a2f6c, #052050); color: white; border: none; border-radius: 60px; padding: 10px 24px; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+    .btn:hover { background: #d32f2f; transform: translateY(-2px); }
+    .btn-secondary { background: #64748b; }
+    .btn-danger { background: #ef4444; }
+    .btn-success { background: #22c55e; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.9rem; background: white; border-radius: 16px; overflow: hidden; }
+    th, td { padding: 0.7rem; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: middle; }
+    th { background: #0a2f6c; color: white; font-weight: 600; }
+    .kpi { background: #f8fafc; border-radius: 20px; text-align: center; padding: 1rem; border: 1px solid #e2e8f0; }
+    .kpi h3 { font-size: 0.9rem; color: #64748b; margin-bottom: 0.5rem; }
+    .kpi p { font-size: 2rem; font-weight: 800; color: #0a2f6c; margin: 0; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #1f2937; color: white; padding: 12px 20px; border-radius: 40px; display: none; z-index: 1000; font-size: 0.9rem; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    footer { text-align: center; margin-top: 2rem; padding: 1rem; color: #b4c8e0; font-size: 0.8rem; border-top: 1px solid #2c4c6e; }
+    .question-section { background: #f8fafc; border-radius: 20px; padding: 1.5rem; margin-bottom: 1.5rem; border: 2px solid #e2e8f0; }
+    .question-number { display: inline-block; background: #d32f2f; color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-bottom: 0.5rem; }
+    .question-text { font-size: 1.05rem; font-weight: 600; color: #1e293b; margin: 0.8rem 0; }
+    .question-descriptor { background: white; border-left: 4px solid #3b82f6; padding: 0.8rem; border-radius: 8px; font-size: 0.85rem; color: #475569; margin-bottom: 1rem; }
+    .question-image { max-width: 100%; max-height: 450px; border-radius: 16px; margin: 0.5rem 0; }
+    .option-group { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 1rem; }
+    .option { display: flex; align-items: flex-start; gap: 0.8rem; cursor: pointer; padding: 8px 12px; border-radius: 12px; transition: 0.1s; }
+    .option:hover { background: #eef2ff; }
+    .option input[type="radio"] { margin-top: 0.3rem; cursor: pointer; }
+    .option label { cursor: pointer; flex: 1; }
+    .feedback-box { background: #f0fdf4; border-left: 5px solid #22c55e; padding: 1rem; border-radius: 16px; margin-top: 1rem; }
+    .feedback-box.incorrect { background: #fef2f2; border-left-color: #ef4444; }
+    .timer { font-size: 1.5rem; font-weight: bold; color: #ef4444; text-align: center; padding: 1rem; background: #fef2f2; border-radius: 12px; margin-bottom: 1rem; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-bottom: 1.5rem; }
+    .filter-bar .form-group { margin-bottom: 0; flex: 1; min-width: 150px; }
+    @media (max-width: 700px) { .main-container { padding: 12px; } .tabs-nav { overflow-x: auto; } .filter-bar { flex-direction: column; } table, thead, tbody, th, td, tr { display: block; } th { display: none; } td { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; } td:before { content: attr(data-label); font-weight: bold; width: 40%; } }
+  </style>
+</head>
+<body>
+<div class="main-container">
+  <div class="header">
+    <div class="logo-area"><img src="https://i.ibb.co/tM3NKjhR/URE-SARESP-Logo-2.png" alt="Logo"><span>Paulistão SARESP 2026 | Ensino Médio</span></div>
+    <div class="title-badge"><i class="fas fa-graduation-cap"></i> URE-CAIEIRAS</div>
+  </div>
+  <div class="tabs-nav">
+    <button class="tab-btn active" data-tab="registros"><i class="fas fa-clipboard-list"></i> Registros da Turma</button>
+    <button class="tab-btn" data-tab="quiz"><i class="fas fa-question-circle"></i> Paulistão SARESP 2026 - EM</button>
+    <button class="tab-btn" data-tab="dashboard"><i class="fas fa-chart-line"></i> Dashboard</button>
+  </div>
+
+  <!-- ========================= ABA REGISTROS ========================= -->
+  <div id="registros" class="tab-content active">
+    <div class="card">
+      <h3><i class="fas fa-pencil-alt"></i> Registrar Turma (Ensino Médio)</h3>
+      <form id="registroTurmaForm" class="form-grid">
+        <div class="form-group"><label>Escola *</label><select id="rEscola" required></select></div>
+        <div class="form-group"><label>Série *</label><select id="rAnoSerie" required><option value="">Selecione</option><option>1ª Série EM</option><option>2ª Série EM</option></select></div>
+        <div class="form-group"><label>Turma *</label><select id="rTurma" required><option value="">Selecione</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></div>
+        <div class="form-group"><label>Período *</label><select id="rPeriodo" required><option value="">Selecione</option><option>Matutino</option><option>Vespertino</option><option>Noturno</option></select></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Professor(a) *</label><input type="text" id="rProfessor" required></div>
+        <div class="form-group" style="grid-column:1/-1"><label>Observações</label><textarea id="rObservacoes" rows="2"></textarea></div>
+        <div style="grid-column:1/-1;display:flex;gap:12px"><button type="submit" class="btn"><i class="fas fa-save"></i> Salvar</button><button type="reset" class="btn btn-secondary">Limpar</button><input type="hidden" id="editandoRegistroId"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3><i class="fas fa-filter"></i> Filtrar Turmas Registradas</h3>
+      <div class="filter-bar">
+        <div class="form-group"><label>Escola</label><select id="filtroEscola"><option value="">Todas</option></select></div>
+        <div class="form-group"><label>Série</label><select id="filtroAno"><option value="">Todas</option><option>1ª Série EM</option><option>2ª Série EM</option></select></div>
+        <div class="form-group"><label>Turma</label><select id="filtroTurma"><option value="">Todas</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></div>
+        <div class="form-group"><label>Período</label><select id="filtroPeriodo"><option value="">Todos</option><option>Matutino</option><option>Vespertino</option><option>Noturno</option></select></div>
+        <div><button class="btn" onclick="aplicarFiltrosRegistros()"><i class="fas fa-search"></i> Filtrar</button></div>
+        <div><button class="btn btn-secondary" onclick="limparFiltrosRegistros()"><i class="fas fa-undo"></i> Limpar</button></div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Escola</th><th>Série</th><th>Turma</th><th>Período</th><th>Professor</th><th>Observações</th><th>Ações</th></tr></thead>
+          <tbody id="registrosTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================= ABA QUIZ ========================= -->
+  <div id="quiz" class="tab-content">
+    <div class="card">
+      <h3><i class="fas fa-gamepad"></i> Iniciar o Paulistão SARESP 2026</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Buscar turma</label><input type="text" id="buscaTurmaInput" placeholder="Digite para filtrar turmas..." onkeyup="filtrarTurmasSelect()"></div>
+        <div class="form-group"><label>Turma Registrada *</label><select id="quizTurmaId" required></select></div>
+        <div class="form-group"><label>Série *</label><select id="quizAnoSerie"><option value="">Selecione</option><option value="1">1ª Série EM</option><option value="2">2ª Série EM</option></select></div>
+        <div><button class="btn btn-success" onclick="iniciarQuiz()"><i class="fas fa-play"></i> Iniciar Quiz</button></div>
+      </div>
+    </div>
+    <div id="quizArea" style="display:none">
+      <div class="card">
+        <div class="quiz-header-logo" style="display:flex; align-items:center; gap:15px; margin-bottom:15px">
+          <img src="https://i.ibb.co/tM3NKjhR/URE-SARESP-Logo-2.png" style="height:50px">
+          <h3 id="quizTitulo" style="margin:0"></h3>
+        </div>
+        <div id="progresso" style="margin-bottom:10px"></div>
+        <div class="timer" id="timer">2:00</div>
+        <div id="questaoContainer"></div>
+        <div style="display:flex; gap:12px; margin-top:20px">
+          <button class="btn" id="btnAnterior" onclick="questaoAnterior()"><i class="fas fa-arrow-left"></i> Anterior</button>
+          <button class="btn" id="btnProxima" onclick="questaoProxima()"><i class="fas fa-arrow-right"></i> Próxima</button>
+          <button class="btn btn-danger" id="btnFinalizar" onclick="finalizarQuiz()" style="display:none"><i class="fas fa-check-circle"></i> Finalizar</button>
+        </div>
+      </div>
+    </div>
+    <div id="resultadoFinal" style="display:none" class="card resultado-box"></div>
+  </div>
+
+  <!-- ========================= ABA DASHBOARD ========================= -->
+  <div id="dashboard" class="tab-content">
+    <div class="card">
+      <h3>Filtros do Dashboard</h3>
+      <div class="form-grid">
+        <div class="form-group"><label>Escola</label><select id="dashEscola" onchange="atualizarDashboard()"></select></div>
+        <div class="form-group"><label>Série</label><select id="dashAnoSerie" onchange="atualizarDashboard()"><option value="">Todas</option><option>1ª Série EM</option><option>2ª Série EM</option></select></div>
+        <div class="form-group"><label>Turma</label><select id="dashTurma" onchange="atualizarDashboard()"><option value="">Todas</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select></div>
+        <div class="form-group"><label>Período</label><select id="dashPeriodo" onchange="atualizarDashboard()"><option value="">Todos</option><option>Matutino</option><option>Vespertino</option><option>Noturno</option></select></div>
+        <div><button class="btn" onclick="gerarPDFDashboard()"><i class="fas fa-file-pdf"></i> Gerar PDF do Dashboard</button></div>
+      </div>
+    </div>
+    <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem">
+      <div class="kpi"><h3>Total de Turmas</h3><p id="kpiTotalTurmas">0</p></div>
+      <div class="kpi"><h3>Quizzes Realizados</h3><p id="kpiQuizRealizados">0</p></div>
+    </div>
+    <div class="card">
+      <h3>Desempenho e Certificados</h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Escola</th><th>Série</th><th>Turma</th><th>Período</th><th>Professor</th><th>Data Registro</th><th>Certificado</th></tr></thead>
+          <tbody id="dashTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <footer>URE-CAIEIRAS | Paulistão SARESP 2026 | Preparação para o Ensino Médio</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  // ==================== CONFIGURAÇÃO FIREBASE ====================
+  const firebaseConfig = {
+    apiKey: "AIzaSyBErvxQ0Sk7Uo5cx5A10PTFsR3CTV5PwGY",
+    authDomain: "lojaescolar-38474.firebaseapp.com",
+    projectId: "lojaescolar-38474",
+    storageBucket: "lojaescolar-38474.firebasestorage.app",
+    messagingSenderId: "223928753083",
+    appId: "1:223928753083:web:7bb5e344684eed89a9c29e"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  // ==================== BANCO DE QUESTÕES (1ª e 2ª SÉRIE EM) ====================
+  const questoesPorAno = {
+    1: [ // 1ª Série EM – baseado no PDF "Quiz ENSINO MÉDIO 1 SERIE"
+      { numero:1, disciplina:"Matemática", descriptor:"Reconhecer o conceito de função e imagem.", texto:"Analise a relação dos conjuntos abaixo e indique a alternativa correta.", opcoes:["Apenas I é função","I e II são funções","II e III são funções","I, II e III são funções"], resposta:1, imagem:"", legenda:"" },
+      { numero:2, disciplina:"Matemática", descriptor:"Coeficiente angular na função afim.", texto:"Observe o gráfico da função f(x)=ax+b. O coeficiente angular é positivo e a função é crescente.", opcoes:["a>0, crescente","a<0, decrescente","a=0, constante","b>0, crescente"], resposta:0, imagem:"", legenda:"" },
+      { numero:3, disciplina:"Língua Inglesa", descriptor:"Interpretar texto sobre proibição de redes sociais.", texto:"Should children be prohibited from using social media? Prime Minister plans minimum age 14-16.", opcoes:["Promover esportes","Conscientizar sobre impactos","Fiscalizar acesso","Estabelecer idade mínima"], resposta:3, imagem:"", legenda:"" },
+      { numero:4, disciplina:"Língua Inglesa", descriptor:"Interpretar pôster (ENEM 2020).", texto:"Os recursos usados no pôster levam o leitor a refletir sobre a necessidade de:", opcoes:["Economizar água","Reciclar lixo","Preservar florestas","Reduzir emissões"], resposta:1, imagem:"https://i.ibb.co/4nC4Kscy/Captura-de-tela-2026-06-02-152118.png", legenda:"Pôster sustentabilidade" },
+      { numero:5, disciplina:"Geografia", descriptor:"Características do relevo brasileiro.", texto:"No Brasil, as principais formas de relevo são planaltos, depressões e planícies.", opcoes:["Depressões acima do nível do mar","Depressões áreas elevadas","Planaltos terrenos antigos e elevados","Planícies elevadas e erodidas"], resposta:2, imagem:"", legenda:"" },
+      { numero:6, disciplina:"Geografia", descriptor:"Processos geológicos - Cordilheira dos Andes.", texto:"A Cordilheira dos Andes formou-se pelo choque entre as placas de Nazca e Sul-Americana.", opcoes:["Forças internas (tectonismo)","Erosão eólica","Deposição marinha","Vulcanismo exclusivo"], resposta:0, imagem:"https://i.ibb.co/wNS8fSwF/Captura-de-tela-2026-06-02-160233.png", legenda:"Formação dos Andes" },
+      { numero:7, disciplina:"Biologia", descriptor:"Efeito estufa como fenômeno natural.", texto:"O efeito estufa é um fenômeno natural que mantém o planeta aquecido.", opcoes:["Apenas em centros urbanos","Natural impede calor de voltar ao espaço","Causado pela poluição","Provocado pelo homem"], resposta:1, imagem:"", legenda:"" },
+      { numero:8, disciplina:"Biologia", descriptor:"Mudanças climáticas extremas.", texto:"A mudança do clima afeta todas as regiões, com influência humana.", opcoes:["Europa e Ásia apresentam extremo calor relacionado à ação humana","América do Norte sem evidências","Dados insuficientes na América do Sul","Apenas regiões polares"], resposta:0, imagem:"", legenda:"" },
+      { numero:9, disciplina:"Filosofia", descriptor:"Legitimidade do poder soberano.", texto:"O poder soberano depende de legalidade e aceitação social.", opcoes:["Uso exclusivo da força","Aceitação social e reconhecimento moral","Imposição de normas sem consenso","Poder absoluto"], resposta:1, imagem:"", legenda:"" },
+      { numero:10, disciplina:"Filosofia", descriptor:"Concepções de violência (Aristóteles e Arendt).", texto:"Para Aristóteles violência é afastamento da razão; para Arendt, surge com fragilidade do poder.", opcoes:["Violência é inerente ao poder","Violência surge com fragilidade do poder","Ambos têm mesma visão","Violência não é inerente ao poder legítimo"], resposta:3, imagem:"", legenda:"" },
+      { numero:11, disciplina:"Língua Portuguesa", descriptor:"Função gramatical do verbo.", texto:"No trecho 'demarcam o território', o verbo 'demarcam' é:", opcoes:["De ligação","Intransitivo","Transitivo direto","Transitivo indireto"], resposta:2, imagem:"", legenda:"" },
+      { numero:12, disciplina:"História", descriptor:"Renascimento cultural.", texto:"O Renascimento valorizou o humanismo, artes e Antiguidade Clássica.", opcoes:["Autoridade da Igreja","Obediência aos reis","Ser humano, artes e valores clássicos","Negação da liberdade"], resposta:2, imagem:"", legenda:"" }
+    ],
+    2: [ // 2ª Série EM – baseado no PDF "Quiz ENSINO MÉDIO 2 SERIE"
+      { numero:1, disciplina:"Matemática", descriptor:"Gráfico de função cosseno.", texto:"Assinale a alternativa que representa graficamente a função f(x)=2cos(x+π/2).", opcoes:["A","B","C","D"], resposta:0, imagem:"", legenda:"" },
+      { numero:2, disciplina:"Matemática", descriptor:"Função exponencial y=5^x.", texto:"O gráfico que pode representar a função y=5^x é:", opcoes:["Crescente passando por (0,1)","Decrescente","Constante","Parábola"], resposta:0, imagem:"", legenda:"" },
+      { numero:3, disciplina:"Língua Inglesa", descriptor:"Interpretar cartoon (reunião).", texto:"As pessoas representadas no cartoon estão reunidas para:", opcoes:["Ensaio de peça","Leitura de pergaminho","Divisão de herança","Explicação científica"], resposta:2, imagem:"https://i.ibb.co/MxBJ5rxr/Captura-de-tela-2026-06-02-131014.png", legenda:"Cartoon herança" },
+      { numero:4, disciplina:"Língua Inglesa", descriptor:"Preocupação do cientista no cartoon.", texto:"No cartoon, o cientista apresenta preocupação sobre:", opcoes:["Mudanças climáticas","Armas biológicas","Aquecimento global","Perda de documentos"], resposta:0, imagem:"", legenda:"" },
+      { numero:5, disciplina:"Geografia", descriptor:"Identidade nacional.", texto:"A identidade nacional é construída por elementos que unem os membros de uma nação.", opcoes:["Somente língua","Somente território","Fatores culturais e históricos","Raça exclusiva"], resposta:2, imagem:"", legenda:"" },
+      { numero:6, disciplina:"Geografia", descriptor:"Conflitos geopolíticos (Rússia x Ucrânia).", texto:"A guerra entre Rússia e Ucrânia está relacionada a fatores estratégicos e blocos militares.", opcoes:["Episódio isolado","Disputas meramente territoriais","Neutralidade da OTAN","Controle de recursos e equilíbrio de poder"], resposta:3, imagem:"", legenda:"" },
+      { numero:7, disciplina:"Biologia", descriptor:"Preservação x Conservação ambiental.", texto:"A alternativa que indica corretamente os conceitos de preservação e conservação é:", opcoes:["Preservação: uso racional; Conservação: proteção integral","Preservação: proteção integral; Conservação: uso racional","Ambas iguais","Preservação: proibição total"], resposta:1, imagem:"", legenda:"" },
+      { numero:8, disciplina:"Biologia", descriptor:"Impactos das monoculturas.", texto:"Quais os principais impactos ambientais das monoculturas?", opcoes:["Aumento da biodiversidade","Esgotamento do solo e redução da biodiversidade","Melhora da água","Diminuição de pesticidas"], resposta:1, imagem:"", legenda:"" },
+      { numero:9, disciplina:"Filosofia", descriptor:"Poder e legitimidade.", texto:"A legitimidade do poder soberano está vinculada:", opcoes:["Força militar","Aceitação social e leis","Tradição familiar","Intervenção externa"], resposta:1, imagem:"", legenda:"" },
+      { numero:10, disciplina:"Filosofia", descriptor:"Violência e poder.", texto:"Para Hannah Arendt, a violência:", opcoes:["É inerente ao poder","Surge com fragilidade do poder","É sempre legítima","É justificada pelo Estado"], resposta:1, imagem:"", legenda:"" },
+      { numero:11, disciplina:"Física", descriptor:"Cálculo de velocidade de ondas.", texto:"Utilizando v=λ·f, um estudante mede comprimento de onda 0,5m e frequência 20Hz. Qual a velocidade?", opcoes:["5 m/s","10 m/s","15 m/s","20 m/s"], resposta:1, imagem:"", legenda:"" },
+      { numero:12, disciplina:"Química", descriptor:"Metais pesados e impactos.", texto:"Mercúrio e arsênio na mineração artesanal:", opcoes:["Se degradam rápido","Não afetam organismos","Acumulam no ambiente prejudicando saúde","São inofensivos"], resposta:2, imagem:"", legenda:"" }
+    ]
+  };
+
+  // ==================== LISTA DE ESCOLAS (mesma do código original) ====================
+  const escolasOficiais = ["ADAIL JARBAS DUCLOS","AFONSO MORENO","ALADINO POLON","ALBERTO GRAF CAPITAO","ALBINO FIORE","ANA MARIA GARRIDO ORLANDIN PROFA","APARECIDO ROBERTO TONELLOTTI PROFESSOR","ARMANDO SESTINI","ARTHUR WEINGRILL","AZEVEDO SOARES","BELEM DA SERRA","BENEDITO APARECIDO TAVARES PROF","BUENO DE AZEVEDO FILHO PROF","CARLOS AUGUSTO DE PADUA FLEURY PROF","DOMINGOS CAMBIAGHI PROF","DR. MARIO TOLEDO DE MORAES","ELCIO JOSE PEREIRA COTRIM PROF","FRANCISCO GONCALVES VIEIRA PROF","ISAIAS LUIZ MATIAZZO","JARDIM ALEGRIA II","JARDIM DAS ROSAS","JOAQUIM MARQUES DA SILVA SOBRINHO TTE","JOSE CARLOS DA SILVA JUNIOR","JOSE DE BARROS MARTINS EDITOR","JOSE PARADA PROFESSOR","MARIA ZEZA GOMES DE OLIVEIRA","PAULO DUARTE","PEDRO LELIS DE SOUZA PREFEITO","ULYSSES SANCHES RAMIRES PROF","WALTER RIBAS DE ANDRADE PROF EE"];
+
+  // ==================== AUXILIARES ====================
+  let todasTurmas = [];        // todas as turmas do banco
+  let registrosAtuais = [];    // para filtro na aba registros
+  let questoesAtuais = [], respostas = [], questaoAtual = 0, timerInterval, tempoRestante = 1500;
+  let turmaSelecionada = null;
+
+  function showToast(msg, isError=false) { let t=document.getElementById('toast'); t.innerText=msg; t.style.background=isError?'#b91c1c':'#1f2937'; t.style.display='block'; setTimeout(()=>t.style.display='none',4000); }
+  function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m=> m==='&'?'&amp;': (m==='<'?'&lt;':'&gt;')); }
+
+  // Popular selects de escolas
+  function inicializarDropdowns() {
+    ['rEscola', 'dashEscola', 'filtroEscola'].forEach(id => {
+      const sel = document.getElementById(id);
+      if(sel) {
+        sel.innerHTML = '<option value="">Selecione a Escola</option>';
+        escolasOficiais.forEach(e => sel.innerHTML += `<option value="${e}">${e}</option>`);
+      }
+    });
+  }
+
+  // ==================== CRUD REGISTROS (com filtros) ====================
+  async function carregarRegistrosComFiltro() {
+    try {
+      const snap = await db.collection('quiz_registros').orderBy('timestamp', 'desc').get();
+      registrosAtuais = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      aplicarFiltrosRegistros();
+    } catch(err) { showToast('Erro ao carregar registros', true); }
+  }
+
+  window.aplicarFiltrosRegistros = function() {
+    const escola = document.getElementById('filtroEscola').value;
+    const ano = document.getElementById('filtroAno').value;
+    const turma = document.getElementById('filtroTurma').value;
+    const periodo = document.getElementById('filtroPeriodo').value;
+    let filtrados = registrosAtuais.filter(r => 
+      (!escola || r.escola === escola) &&
+      (!ano || r.anoSerie === ano) &&
+      (!turma || r.turma === turma) &&
+      (!periodo || r.periodo === periodo)
+    );
+    const tbody = document.getElementById('registrosTableBody');
+    if(filtrados.length === 0) { tbody.innerHTML = '<tr><td colspan="7">Nenhum registro encontrado.</td></tr>'; return; }
+    let html = '';
+    filtrados.forEach(d => {
+      html += `<tr>
+        <td data-label="Escola">${escapeHtml(d.escola)}</td>
+        <td data-label="Série">${escapeHtml(d.anoSerie)}</td>
+        <td data-label="Turma">${escapeHtml(d.turma)}</td>
+        <td data-label="Período">${escapeHtml(d.periodo)}</td>
+        <td data-label="Professor">${escapeHtml(d.professor)}</td>
+        <td data-label="Observações">${escapeHtml(d.observacoes || '-')}</td>
+        <td data-label="Ações">
+          <button class="btn" onclick="editarRegistro('${d.id}')" style="padding:4px 8px"><i class="fas fa-edit"></i></button>
+          <button class="btn btn-danger" onclick="excluirRegistro('${d.id}')" style="padding:4px 8px"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>`;
+    });
+    tbody.innerHTML = html;
+  };
+
+  window.limparFiltrosRegistros = function() {
+    document.getElementById('filtroEscola').value = '';
+    document.getElementById('filtroAno').value = '';
+    document.getElementById('filtroTurma').value = '';
+    document.getElementById('filtroPeriodo').value = '';
+    aplicarFiltrosRegistros();
+  };
+
+  document.getElementById('registroTurmaForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editandoId = document.getElementById('editandoRegistroId').value;
+    const dados = {
+      escola: document.getElementById('rEscola').value,
+      anoSerie: document.getElementById('rAnoSerie').value,
+      turma: document.getElementById('rTurma').value,
+      periodo: document.getElementById('rPeriodo').value,
+      professor: document.getElementById('rProfessor').value,
+      observacoes: document.getElementById('rObservacoes').value,
+    };
+    if(!dados.escola || !dados.anoSerie || !dados.turma || !dados.periodo || !dados.professor) {
+      showToast('Preencha todos os campos obrigatórios!', true);
+      return;
+    }
+    try {
+      if(editandoId) {
+        await db.collection('quiz_registros').doc(editandoId).update(dados);
+        showToast('Turma atualizada!');
+      } else {
+        await db.collection('quiz_registros').add({ ...dados, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+        showToast('Turma registrada!');
+      }
+      document.getElementById('registroTurmaForm').reset();
+      document.getElementById('editandoRegistroId').value = '';
+      carregarRegistrosComFiltro();
+      carregarTurmasNoSelect();
+      atualizarDashboard();
+    } catch(err) { showToast('Erro: ' + err.message, true); }
+  });
+
+  window.editarRegistro = async (id) => {
+    const doc = await db.collection('quiz_registros').doc(id).get();
+    const d = doc.data();
+    document.getElementById('rEscola').value = d.escola;
+    document.getElementById('rAnoSerie').value = d.anoSerie;
+    document.getElementById('rTurma').value = d.turma;
+    document.getElementById('rPeriodo').value = d.periodo;
+    document.getElementById('rProfessor').value = d.professor;
+    document.getElementById('rObservacoes').value = d.observacoes || '';
+    document.getElementById('editandoRegistroId').value = id;
+    showToast('Editando. Salve para atualizar.');
+  };
+
+  window.excluirRegistro = async (id) => {
+    if(confirm('Excluir permanentemente esta turma?')) {
+      await db.collection('quiz_registros').doc(id).delete();
+      carregarRegistrosComFiltro();
+      carregarTurmasNoSelect();
+      atualizarDashboard();
+      showToast('Excluído');
+    }
+  };
+
+  // ==================== SELECT DE TURMAS (com busca) ====================
+  async function carregarTurmasNoSelect() {
+    const select = document.getElementById('quizTurmaId');
+    select.innerHTML = '<option value="">Carregando turmas...</option>';
+    try {
+      const snap = await db.collection('quiz_registros').orderBy('timestamp', 'desc').get();
+      todasTurmas = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      preencherSelectTurmas(todasTurmas);
+    } catch(e) { select.innerHTML = '<option value="">Erro ao carregar</option>'; }
+  }
+  function preencherSelectTurmas(turmas) {
+    const select = document.getElementById('quizTurmaId');
+    let options = '<option value="">Selecione a turma</option>';
+    turmas.forEach(t => {
+      options += `<option value="${t.id}">${escapeHtml(t.escola)} - ${escapeHtml(t.anoSerie)} ${escapeHtml(t.turma)} (${escapeHtml(t.professor)})</option>`;
+    });
+    select.innerHTML = options;
+  }
+  window.filtrarTurmasSelect = function() {
+    const busca = document.getElementById('buscaTurmaInput').value.toLowerCase();
+    if(!busca) { preencherSelectTurmas(todasTurmas); return; }
+    const filtradas = todasTurmas.filter(t => 
+      t.escola.toLowerCase().includes(busca) ||
+      t.professor.toLowerCase().includes(busca) ||
+      t.anoSerie.toLowerCase().includes(busca) ||
+      t.turma.toLowerCase().includes(busca)
+    );
+    preencherSelectTurmas(filtradas);
+  };
+
+  // ==================== LÓGICA DO QUIZ ====================
+  window.iniciarQuiz = async function() {
+    const turmaId = document.getElementById('quizTurmaId').value;
+    if(!turmaId) { showToast('Selecione uma turma!', true); return; }
+    const ano = parseInt(document.getElementById('quizAnoSerie').value);
+    if(!ano) { showToast('Selecione a série (1ª ou 2ª EM)!', true); return; }
+    const docTurma = await db.collection('quiz_registros').doc(turmaId).get();
+    if(!docTurma.exists) { showToast('Turma não encontrada', true); return; }
+    turmaSelecionada = { id: turmaId, ...docTurma.data() };
+    const questoes = questoesPorAno[ano];
+    if(!questoes || questoes.length === 0) { showToast('Questões não disponíveis para esta série', true); return; }
+    questoesAtuais = [...questoes];
+    respostas = new Array(questoesAtuais.length).fill(null);
+    questaoAtual = 0;
+    tempoRestante = 1500;
+    document.getElementById('quizArea').style.display = 'block';
+    document.getElementById('resultadoFinal').style.display = 'none';
+    document.getElementById('quizTitulo').innerHTML = `${escapeHtml(turmaSelecionada.escola)} - ${escapeHtml(turmaSelecionada.anoSerie)} ${escapeHtml(turmaSelecionada.turma)}`;
+    mostrarQuestao();
+    iniciarTimer();
+  };
+
+  function mostrarQuestao() {
+    const q = questoesAtuais[questaoAtual];
+    let html = `<div class="question-section">
+      <div class="question-number">Questão ${questaoAtual+1} de ${questoesAtuais.length}</div>
+      <div class="question-descriptor">📌 ${escapeHtml(q.disciplina)} - ${escapeHtml(q.descriptor)}</div>
+      <div class="question-text">${escapeHtml(q.texto)}</div>`;
+    if(q.imagem && q.imagem.trim()) {
+      html += `<div style="text-align:center"><img src="${q.imagem}" class="question-image" onerror="this.style.display='none'"><div class="legenda-imagem" style="font-size:0.8rem; color:#2c3e66">${escapeHtml(q.legenda||'')}</div></div>`;
+    }
+    html += `<div class="option-group">`;
+    q.opcoes.forEach((op, idx) => {
+      const checked = (respostas[questaoAtual] === idx) ? 'checked' : '';
+      html += `<div class="option"><input type="radio" id="opcao${idx}" name="resposta" value="${idx}" ${checked} onchange="selecionarResposta(${idx})"><label for="opcao${idx}">${String.fromCharCode(65+idx)}) ${escapeHtml(op)}</label></div>`;
+    });
+    html += `</div>`;
+    if(respostas[questaoAtual] !== undefined && respostas[questaoAtual] !== null) {
+      const acertou = (respostas[questaoAtual] === q.resposta);
+      const correta = q.opcoes[q.resposta];
+      html += `<div class="feedback-box ${acertou ? '' : 'incorrect'}">
+        <i class="fas ${acertou ? 'fa-check-circle' : 'fa-times-circle'}"></i> <strong>${acertou ? 'Correto!' : 'Você errou!'}</strong>
+        <div class="correct-answer">✅ Resposta correta: ${String.fromCharCode(65+q.resposta)}) ${escapeHtml(correta)}</div>
+      </div>`;
+    }
+    html += `</div>`;
+    document.getElementById('questaoContainer').innerHTML = html;
+    document.getElementById('progresso').innerHTML = `Questão ${questaoAtual+1} de ${questoesAtuais.length}`;
+    atualizarBotoes();
+  }
+
+  window.selecionarResposta = (idx) => {
+    if(respostas[questaoAtual] !== undefined && respostas[questaoAtual] !== null) return;
+    respostas[questaoAtual] = idx;
+    mostrarQuestao();
+  };
+  window.questaoProxima = () => {
+    if(respostas[questaoAtual] === null || respostas[questaoAtual] === undefined) { showToast('Responda antes de avançar', true); return; }
+    if(questaoAtual < questoesAtuais.length-1) { questaoAtual++; mostrarQuestao(); }
+  };
+  window.questaoAnterior = () => { if(questaoAtual > 0) { questaoAtual--; mostrarQuestao(); } };
+  function atualizarBotoes() {
+    document.getElementById('btnAnterior').style.display = questaoAtual > 0 ? 'inline-flex' : 'none';
+    document.getElementById('btnProxima').style.display = questaoAtual < questoesAtuais.length-1 ? 'inline-flex' : 'none';
+    document.getElementById('btnFinalizar').style.display = questaoAtual === questoesAtuais.length-1 ? 'inline-flex' : 'none';
+  }
+  function iniciarTimer() {
+    if(timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      tempoRestante--;
+      const minutos = Math.floor(tempoRestante/60);
+      const segundos = tempoRestante % 60;
+      document.getElementById('timer').innerText = `${minutos}:${segundos.toString().padStart(2,'0')}`;
+      if(tempoRestante <= 0) {
+        clearInterval(timerInterval);
+        if(questaoAtual < questoesAtuais.length-1) questaoProxima();
+        else finalizarQuiz();
+      }
+    }, 1000);
+  }
+  window.finalizarQuiz = async () => {
+    clearInterval(timerInterval);
+    let acertos = questoesAtuais.filter((q, idx) => respostas[idx] === q.resposta).length;
+    let total = questoesAtuais.length;
+    let percentual = Math.round((acertos/total)*100);
+    await db.collection('quiz_resultados').add({
+      turmaId: turmaSelecionada.id,
+      escola: turmaSelecionada.escola,
+      anoSerie: turmaSelecionada.anoSerie,
+      turma: turmaSelecionada.turma,
+      professor: turmaSelecionada.professor,
+      periodo: turmaSelecionada.periodo,
+      acertos, total, percentual,
+      timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    const divResultado = document.getElementById('resultadoFinal');
+    divResultado.style.display = 'block';
+    divResultado.innerHTML = `
+      <h2><i class="fas fa-chart-line"></i> Desempenho da Turma</h2>
+      <p style="font-size:1.8rem; font-weight:800;">${acertos}/${total} acertos</p>
+      <p>Percentual de acertos: <strong>${percentual}%</strong></p>
+      <div style="background:#e0e0e0; border-radius:20px; height:20px; width:100%; margin:15px 0;"><div style="width:${percentual}%; background:#22c55e; height:20px; border-radius:20px;"></div></div>
+      <button class="btn btn-success" onclick="gerarCertificado(${acertos},${total},${percentual})"><i class="fas fa-award"></i> 🎓 Gerar Certificado de Participação</button>
+    `;
+    document.getElementById('quizArea').style.display = 'none';
+    atualizarDashboard();
+  };
+
+  // ==================== CERTIFICADO ====================
+  window.gerarCertificado = function(acertos, total, percentual) {
+    if(!turmaSelecionada) { showToast('Nenhuma turma selecionada.', true); return; }
+    const dataAtual = new Date().toLocaleDateString('pt-BR');
+    const mensagem = "Parabéns! Esta turma demonstrou dedicação e esforço na preparação para o SARESP 2026. Cada questão respondida é um passo rumo ao sucesso! 🌟";
+    const htmlCert = `
+      <div style="font-family:'Playfair Display',serif; max-width:800px; margin:0 auto; background:#fffcf5; border:18px double #d32f2f; border-radius:32px; padding:30px; text-align:center;">
+        <img src="https://i.ibb.co/0p01LzxB/logo3de.jpg" style="height:80px; background:white; border-radius:20px; padding:5px;">
+        <h1 style="color:#0a2f6c;">CERTIFICADO DE PARTICIPAÇÃO</h1>
+        <h3>SARESP 2026 - Ensino Médio</h3>
+        <p>Certificamos que a turma</p>
+        <h2>${escapeHtml(turmaSelecionada.escola)}</h2>
+        <p>${escapeHtml(turmaSelecionada.anoSerie)} – Turma ${escapeHtml(turmaSelecionada.turma)}<br>Professor(a): ${escapeHtml(turmaSelecionada.professor)}</p>
+        <div style="background:#eef2ff; border-radius:20px; padding:15px; margin:20px 0;">
+          <p><strong>Desempenho no Paulistão:</strong> ${acertos}/${total} acertos (${percentual}%)</p>
+          <div style="background:#e0e0e0; border-radius:20px; height:20px;"><div style="width:${percentual}%; background:#22c55e; height:20px; border-radius:20px;"></div></div>
+        </div>
+        <p><i class="fas fa-calendar-alt"></i> Emitido em: ${dataAtual}</p>
+        <p style="font-style:italic;">${mensagem}</p>
+        <hr>
+        <p>URE-CAIEIRAS - Diretoria de Ensino</p>
+      </div>
+    `;
+    const element = document.createElement('div');
+    element.innerHTML = htmlCert;
+    document.body.appendChild(element);
+    html2pdf().set({ margin: 0.2, filename: `Certificado_SARESP_${turmaSelecionada.escola}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 } }).from(element).save().then(() => document.body.removeChild(element));
+  };
+
+  window.gerarCertificadoFromDashboard = async (turmaId) => {
+    const turmaDoc = await db.collection('quiz_registros').doc(turmaId).get();
+    if(!turmaDoc.exists) { showToast('Turma não encontrada', true); return; }
+    const turmaData = turmaDoc.data();
+    const resSnap = await db.collection('quiz_resultados').where('turmaId', '==', turmaId).get();
+    if(resSnap.empty) { showToast(`A turma ${turmaData.turma} ainda não realizou o quiz.`, true); return; }
+    const resultados = resSnap.docs.map(d => d.data()).sort((a,b) => (b.timestamp?.toDate()||0) - (a.timestamp?.toDate()||0));
+    const ultimo = resultados[0];
+    turmaSelecionada = turmaData;
+    gerarCertificado(ultimo.acertos, ultimo.total, ultimo.percentual);
+  };
+
+  // ==================== DASHBOARD ====================
+  window.atualizarDashboard = async () => {
+    let ref = db.collection('quiz_registros');
+    const escola = document.getElementById('dashEscola').value;
+    const ano = document.getElementById('dashAnoSerie').value;
+    const turma = document.getElementById('dashTurma').value;
+    const periodo = document.getElementById('dashPeriodo').value;
+    if(escola) ref = ref.where('escola', '==', escola);
+    if(ano) ref = ref.where('anoSerie', '==', ano);
+    if(turma) ref = ref.where('turma', '==', turma);
+    if(periodo) ref = ref.where('periodo', '==', periodo);
+    const snap = await ref.get();
+    document.getElementById('kpiTotalTurmas').innerText = snap.size;
+    const resSnap = await db.collection('quiz_resultados').get();
+    document.getElementById('kpiQuizRealizados').innerText = resSnap.size;
+    const tbody = document.getElementById('dashTableBody');
+    if(snap.empty) { tbody.innerHTML = '<tr><td colspan="7">Nenhuma turma encontrada.</td></tr>'; return; }
+    let html = '';
+    for(const doc of snap.docs) {
+      const d = doc.data();
+      html += `<tr>
+        <td data-label="Escola">${escapeHtml(d.escola)}</td>
+        <td data-label="Série">${escapeHtml(d.anoSerie)}</td>
+        <td data-label="Turma">${escapeHtml(d.turma)}</td>
+        <td data-label="Período">${escapeHtml(d.periodo)}</td>
+        <td data-label="Professor">${escapeHtml(d.professor)}</td>
+        <td data-label="Data Registro">${d.timestamp ? new Date(d.timestamp.toDate()).toLocaleString() : '-'}</td>
+        <td data-label="Certificado"><button class="btn btn-success" onclick="gerarCertificadoFromDashboard('${doc.id}')"><i class="fas fa-award"></i> Certificado</button></td>
+      </tr>`;
+    }
+    tbody.innerHTML = html;
+  };
+  window.gerarPDFDashboard = () => {
+    html2pdf().set({ margin: 0.2, filename: 'Dashboard_SARESP_EM.pdf', orientation: 'landscape' }).from(document.querySelector('.main-container')).save();
+  };
+
+  // ==================== TROCAR ABAS ====================
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.getAttribute('data-tab');
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tab).classList.add('active');
+      btn.classList.add('active');
+      if(tab === 'dashboard') atualizarDashboard();
+      if(tab === 'registros') carregarRegistrosComFiltro();
+    });
+  });
+
+  // ==================== INICIALIZAÇÃO ====================
+  inicializarDropdowns();
+  carregarRegistrosComFiltro();
+  carregarTurmasNoSelect();
+</script>
+</body>
+</html>
