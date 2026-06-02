@@ -214,7 +214,7 @@
     ]
   };
 
-  // ==================== LISTA DE ESCOLAS (mesma do código original) ====================
+  // ==================== LISTA DE ESCOLAS ====================
   const escolasOficiais = ["ADAIL JARBAS DUCLOS","AFONSO MORENO","ALADINO POLON","ALBERTO GRAF CAPITAO","ALBINO FIORE","ANA MARIA GARRIDO ORLANDIN PROFA","APARECIDO ROBERTO TONELLOTTI PROFESSOR","ARMANDO SESTINI","ARTHUR WEINGRILL","AZEVEDO SOARES","BELEM DA SERRA","BENEDITO APARECIDO TAVARES PROF","BUENO DE AZEVEDO FILHO PROF","CARLOS AUGUSTO DE PADUA FLEURY PROF","DOMINGOS CAMBIAGHI PROF","DR. MARIO TOLEDO DE MORAES","ELCIO JOSE PEREIRA COTRIM PROF","FRANCISCO GONCALVES VIEIRA PROF","ISAIAS LUIZ MATIAZZO","JARDIM ALEGRIA II","JARDIM DAS ROSAS","JOAQUIM MARQUES DA SILVA SOBRINHO TTE","JOSE CARLOS DA SILVA JUNIOR","JOSE DE BARROS MARTINS EDITOR","JOSE PARADA PROFESSOR","MARIA ZEZA GOMES DE OLIVEIRA","PAULO DUARTE","PEDRO LELIS DE SOUZA PREFEITO","ULYSSES SANCHES RAMIRES PROF","WALTER RIBAS DE ANDRADE PROF EE"];
 
   // ==================== AUXILIARES ====================
@@ -226,7 +226,6 @@
   function showToast(msg, isError=false) { let t=document.getElementById('toast'); t.innerText=msg; t.style.background=isError?'#b91c1c':'#1f2937'; t.style.display='block'; setTimeout(()=>t.style.display='none',4000); }
   function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m=> m==='&'?'&amp;': (m==='<'?'&lt;':'&gt;')); }
 
-  // Popular selects de escolas
   function inicializarDropdowns() {
     ['rEscola', 'dashEscola', 'filtroEscola'].forEach(id => {
       const sel = document.getElementById(id);
@@ -237,7 +236,7 @@
     });
   }
 
-  // ==================== CRUD REGISTROS (com filtros) ====================
+  // ==================== CRUD REGISTROS ====================
   async function carregarRegistrosComFiltro() {
     try {
       const snap = await db.collection('quiz_registros').orderBy('timestamp', 'desc').get();
@@ -258,7 +257,7 @@
       (!periodo || r.periodo === periodo)
     );
     const tbody = document.getElementById('registrosTableBody');
-    if(filtrados.length === 0) { tbody.innerHTML = '<tr><td colspan="7">Nenhum registro encontrado.</td></tr>'; return; }
+    if(filtrados.length === 0) { tbody.innerHTML = '<tr><td colspan="7">Nenhum registro encontrado.您</td></tr>'; return; }
     let html = '';
     filtrados.forEach(d => {
       html += `<tr>
@@ -339,7 +338,7 @@
     }
   };
 
-  // ==================== SELECT DE TURMAS (com busca) ====================
+  // ==================== SELECT DE TURMAS ====================
   async function carregarTurmasNoSelect() {
     const select = document.getElementById('quizTurmaId');
     select.innerHTML = '<option value="">Carregando turmas...</option>';
@@ -477,45 +476,98 @@
     atualizarDashboard();
   };
 
-  // ==================== CERTIFICADO ====================
-  window.gerarCertificado = function(acertos, total, percentual) {
-    if(!turmaSelecionada) { showToast('Nenhuma turma selecionada.', true); return; }
-    const dataAtual = new Date().toLocaleDateString('pt-BR');
-    const mensagem = "Parabéns! Esta turma demonstrou dedicação e esforço na preparação para o SARESP 2026. Cada questão respondida é um passo rumo ao sucesso! 🌟";
-    const htmlCert = `
-      <div style="font-family:'Playfair Display',serif; max-width:800px; margin:0 auto; background:#fffcf5; border:18px double #d32f2f; border-radius:32px; padding:30px; text-align:center;">
-        <img src="https://i.ibb.co/0p01LzxB/logo3de.jpg" style="height:80px; background:white; border-radius:20px; padding:5px;">
-        <h1 style="color:#0a2f6c;">CERTIFICADO DE PARTICIPAÇÃO</h1>
-        <h3>SARESP 2026 - Ensino Médio</h3>
-        <p>Certificamos que a turma</p>
-        <h2>${escapeHtml(turmaSelecionada.escola)}</h2>
-        <p>${escapeHtml(turmaSelecionada.anoSerie)} – Turma ${escapeHtml(turmaSelecionada.turma)}<br>Professor(a): ${escapeHtml(turmaSelecionada.professor)}</p>
-        <div style="background:#eef2ff; border-radius:20px; padding:15px; margin:20px 0;">
-          <p><strong>Desempenho no Paulistão:</strong> ${acertos}/${total} acertos (${percentual}%)</p>
-          <div style="background:#e0e0e0; border-radius:20px; height:20px;"><div style="width:${percentual}%; background:#22c55e; height:20px; border-radius:20px;"></div></div>
+  // ==================== CERTIFICADO (VERSÃO COMPLETA - IGUAL AO MODELO DOS ANOS FINAIS) ====================
+  function gerarCertificadoComDados(turmaData, acertos, total, percentual) {
+    const dataAtual = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+    const mensagens = [
+      "Parabéns! Esta turma demonstrou dedicação e esforço na preparação para o SARESP 2026. Cada questão respondida é um passo rumo ao sucesso! 🌟",
+      "Vocês são incríveis! O desempenho alcançado reflete o compromisso com a aprendizagem. Continuem assim, o SARESP 2026 será apenas mais uma conquista! 🚀",
+      "A educação transforma vidas. Esta turma mostrou que está no caminho certo. Com foco e determinação, o SARESP 2026 será um grande momento de celebração! 📚",
+      "Grandes resultados nascem de pequenos esforços diários. Parabéns pelo empenho! O SARESP 2026 aguarda por vocês com confiança e esperança. 💪",
+      "Saber é poder, e vocês estão cada vez mais poderosos! O desempenho no Paulistão SARESP é prova de que a aprovação no SARESP 2026 é questão de tempo. ✨",
+      "Turma nota 10! Esse engajamento mostra que o futuro da educação está em boas mãos. Continuem praticando, o SARESP 2026 será o palco do seu brilho! 🎓"
+    ];
+    const mensagem = mensagens[Math.floor(Math.random() * mensagens.length)];
+    const estrelas = () => {
+      const nivel = Math.floor(percentual / 20);
+      return '★'.repeat(nivel) + '☆'.repeat(5 - nivel);
+    };
+
+    const htmlCertificado = `
+      <div style="font-family: 'Playfair Display', 'Times New Roman', serif; max-width: 800px; margin: 0 auto; background: #fffcf5; border: 18px double #d32f2f; border-radius: 32px; padding: 30px 25px; text-align: center; box-shadow: 0 20px 35px rgba(0,0,0,0.3); position: relative;">
+        <div style="position: absolute; top: 20px; left: 20px; opacity: 0.2;"><i class="fas fa-award" style="font-size: 80px; color: #d32f2f;"></i></div>
+        <div style="position: absolute; bottom: 20px; right: 20px; opacity: 0.2;"><i class="fas fa-graduation-cap" style="font-size: 80px; color: #d32f2f;"></i></div>
+        <div style="margin-bottom: 15px;">
+          <img src="https://i.ibb.co/0p01LzxB/logo3de.jpg" style="height: 80px; width: auto; background: white; border-radius: 20px; padding: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
         </div>
-        <p><i class="fas fa-calendar-alt"></i> Emitido em: ${dataAtual}</p>
-        <p style="font-style:italic;">${mensagem}</p>
-        <hr>
-        <p>URE-CAIEIRAS - Diretoria de Ensino</p>
+        <div style="border-bottom: 2px solid #d32f2f; display: inline-block; padding-bottom: 10px; margin-bottom: 20px;">
+          <h1 style="color: #0a2f6c; font-size: 34px; margin: 0; letter-spacing: 2px;">CERTIFICADO DE PARTICIPAÇÃO</h1>
+        </div>
+        <h3 style="color: #d32f2f; font-size: 20px; margin-top: -5px; font-weight: normal;">SARESP 2026 ★ Preparatório</h3>
+        <p style="font-size: 18px; margin-top: 25px;">Certificamos que a turma</p>
+        <h2 style="font-size: 28px; margin: 10px 0 5px; color: #0a2f6c;">${escapeHtml(turmaData.escola)}</h2>
+        <p style="font-size: 20px; font-weight: bold;">${escapeHtml(turmaData.anoSerie)} – Turma ${escapeHtml(turmaData.turma)}</p>
+        <p style="font-size: 16px;">Período: ${escapeHtml(turmaData.periodo)}<br>Professor(a): ${escapeHtml(turmaData.professor)}</p>
+        <div style="background: linear-gradient(145deg, #f0f4fc, #e6edf9); border-radius: 28px; padding: 20px; margin: 25px 0; border: 1px solid #cbd5e1;">
+          <p style="font-size: 20px; font-weight: bold; color: #0a2f6c;">🎯 Desempenho no Paulistão SARESP</p>
+          <div style="display: flex; justify-content: center; align-items: baseline; gap: 15px; flex-wrap: wrap; margin: 15px 0;">
+            <span style="font-size: 52px; font-weight: 800; color: #d32f2f;">${acertos}/${total}</span>
+            <span style="font-size: 24px; color: #0a2f6c;">acertos</span>
+          </div>
+          <p style="font-size: 20px;">Percentual de acertos: <strong style="font-size: 28px; color: #22c55e;">${percentual}%</strong></p>
+          <div style="background: #e0e0e0; border-radius: 20px; height: 20px; width: 80%; margin: 10px auto; overflow: hidden;">
+            <div style="width: ${percentual}%; background: #22c55e; height: 20px; border-radius: 20px;"></div>
+          </div>
+          <p style="font-size: 24px; letter-spacing: 5px; margin-top: 10px;">${estrelas()}</p>
+        </div>
+        <div style="background: #fff4e6; border-left: 6px solid #d32f2f; padding: 15px 20px; border-radius: 20px; margin: 20px 0;">
+          <p style="font-size: 18px; font-style: italic; color: #2c3e66;">“${mensagem}”</p>
+        </div>
+        <p style="margin-top: 25px; font-size: 16px;"><i class="fas fa-calendar-alt"></i> Emitido em: ${dataAtual}</p>
+        <div style="display: flex; justify-content: space-between; margin-top: 35px; padding-top: 15px; border-top: 1px solid #ccc;">
+          <div style="text-align: center; flex:1;">
+            <p style="font-weight: bold;">_________________________</p>
+            <p style="font-size: 14px;">Coordenador(a) Pedagógico(a)</p>
+          </div>
+          <div style="text-align: center; flex:1;">
+            <p style="font-weight: bold;">_________________________</p>
+            <p style="font-size: 14px;">Diretor(a) da ${escapeHtml(turmaData.escola)}</p>
+          </div>
+        </div>
+        <p style="font-size: 12px; margin-top: 25px; color: #6c757d;">Este certificado é uma homenagem ao esforço da turma na preparação para o SARESP 2026. Continue praticando e acreditando no seu potencial!</p>
       </div>
     `;
     const element = document.createElement('div');
-    element.innerHTML = htmlCert;
+    element.innerHTML = htmlCertificado;
     document.body.appendChild(element);
-    html2pdf().set({ margin: 0.2, filename: `Certificado_SARESP_${turmaSelecionada.escola}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 } }).from(element).save().then(() => document.body.removeChild(element));
+    html2pdf().set({
+      margin: 0.1,
+      filename: `Certificado_SARESP_${turmaData.escola}_${turmaData.anoSerie}_${turmaData.turma}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, letterRendering: true, useCORS: true },
+      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+    }).from(element).save().then(() => {
+      document.body.removeChild(element);
+    }).catch(err => console.error('Erro ao gerar PDF:', err));
+  }
+
+  window.gerarCertificado = (acertos, total, percentual) => {
+    if (!turmaSelecionada) { showToast('Nenhuma turma selecionada.', true); return; }
+    gerarCertificadoComDados(turmaSelecionada, acertos, total, percentual);
   };
 
   window.gerarCertificadoFromDashboard = async (turmaId) => {
-    const turmaDoc = await db.collection('quiz_registros').doc(turmaId).get();
-    if(!turmaDoc.exists) { showToast('Turma não encontrada', true); return; }
-    const turmaData = turmaDoc.data();
-    const resSnap = await db.collection('quiz_resultados').where('turmaId', '==', turmaId).get();
-    if(resSnap.empty) { showToast(`A turma ${turmaData.turma} ainda não realizou o quiz.`, true); return; }
-    const resultados = resSnap.docs.map(d => d.data()).sort((a,b) => (b.timestamp?.toDate()||0) - (a.timestamp?.toDate()||0));
-    const ultimo = resultados[0];
-    turmaSelecionada = turmaData;
-    gerarCertificado(ultimo.acertos, ultimo.total, ultimo.percentual);
+    try {
+      const turmaDoc = await db.collection('quiz_registros').doc(turmaId).get();
+      if (!turmaDoc.exists) { showToast('Turma não encontrada.', true); return; }
+      const turmaData = turmaDoc.data();
+      const resSnap = await db.collection('quiz_resultados').where('turmaId', '==', turmaId).get();
+      if (resSnap.empty) { showToast(`A turma ${turmaData.turma} ainda não realizou o quiz.`, true); return; }
+      const resultados = resSnap.docs.map(d => ({ ...d.data() }));
+      resultados.sort((a, b) => (b.timestamp?.toDate() || 0) - (a.timestamp?.toDate() || 0));
+      const ultimo = resultados[0];
+      gerarCertificadoComDados(turmaData, ultimo.acertos, ultimo.total, ultimo.percentual);
+    } catch(err) { showToast('Erro ao gerar certificado: '+err.message, true); }
   };
 
   // ==================== DASHBOARD ====================
@@ -534,7 +586,7 @@
     const resSnap = await db.collection('quiz_resultados').get();
     document.getElementById('kpiQuizRealizados').innerText = resSnap.size;
     const tbody = document.getElementById('dashTableBody');
-    if(snap.empty) { tbody.innerHTML = '<tr><td colspan="7">Nenhuma turma encontrada.</td></tr>'; return; }
+    if(snap.empty) { tbody.innerHTML = '<tr><td colspan="7">Nenhuma turma encontrada.您</td></tr>'; return; }
     let html = '';
     for(const doc of snap.docs) {
       const d = doc.data();
