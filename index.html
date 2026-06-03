@@ -78,7 +78,7 @@
   <!-- ========================= ABA REGISTROS ========================= -->
   <div id="registros" class="tab-content active">
     <div class="card">
-      <h3><i class="fas fa-pencil-alt"></i> Registrar Turma (Ensino Médio)</h3>
+      <h3><i class="fas fa-pencil-alt"></i> Registrar Turma</h3>
       <form id="registroTurmaForm" class="form-grid">
         <div class="form-group"><label>Escola *</label><select id="rEscola" required></select></div>
         <div class="form-group"><label>Série *</label><select id="rAnoSerie" required><option value="">Selecione</option><option>1ª Série EM</option><option>2ª Série EM</option></select></div>
@@ -117,7 +117,7 @@
         <div class="form-group"><label>Buscar turma</label><input type="text" id="buscaTurmaInput" placeholder="Digite para filtrar turmas..." onkeyup="filtrarTurmasSelect()"></div>
         <div class="form-group"><label>Turma Registrada *</label><select id="quizTurmaId" required></select></div>
         <div class="form-group"><label>Série *</label><select id="quizAnoSerie"><option value="">Selecione</option><option value="1">1ª Série EM</option><option value="2">2ª Série EM</option></select></div>
-        <div><button class="btn btn-success" onclick="iniciarQuiz()"><i class="fas fa-play"></i> Iniciar Quiz</button></div>
+        <div><button class="btn btn-success" onclick="iniciarQuiz()"><i class="fas fa-play"></i> Iniciar Paulistão SARESP 2026</button></div>
       </div>
     </div>
     <div id="quizArea" style="display:none">
@@ -127,7 +127,7 @@
           <h3 id="quizTitulo" style="margin:0"></h3>
         </div>
         <div id="progresso" style="margin-bottom:10px"></div>
-        <div class="timer" id="timer">2:00</div>
+        <div class="timer" id="timer">25:00</div>
         <div id="questaoContainer"></div>
         <div style="display:flex; gap:12px; margin-top:20px">
           <button class="btn" id="btnAnterior" onclick="questaoAnterior()"><i class="fas fa-arrow-left"></i> Anterior</button>
@@ -153,7 +153,7 @@
     </div>
     <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1.5rem">
       <div class="kpi"><h3>Total de Turmas</h3><p id="kpiTotalTurmas">0</p></div>
-      <div class="kpi"><h3>Quizzes Realizados</h3><p id="kpiQuizRealizados">0</p></div>
+      <div class="kpi"><h3>Paulistão SARESP 2026 Realizados</h3><p id="kpiQuizRealizados">0</p></div>
     </div>
     <div class="card">
       <h3>Desempenho e Certificados</h3>
@@ -184,35 +184,331 @@
 
   // ==================== BANCO DE QUESTÕES (1ª e 2ª SÉRIE EM) ====================
   const questoesPorAno = {
-    1: [ // 1ª Série EM – baseado no PDF "Quiz ENSINO MÉDIO 1 SERIE"
-      { numero:1, disciplina:"Matemática", descriptor:"Reconhecer o conceito de função e imagem.", texto:"Analise a relação dos conjuntos abaixo e indique a alternativa correta.", opcoes:["Apenas I é função","I e II são funções","II e III são funções","I, II e III são funções"], resposta:1, imagem:"", legenda:"" },
-      { numero:2, disciplina:"Matemática", descriptor:"Coeficiente angular na função afim.", texto:"Observe o gráfico da função f(x)=ax+b. O coeficiente angular é positivo e a função é crescente.", opcoes:["a>0, crescente","a<0, decrescente","a=0, constante","b>0, crescente"], resposta:0, imagem:"", legenda:"" },
-      { numero:3, disciplina:"Língua Inglesa", descriptor:"Interpretar texto sobre proibição de redes sociais.", texto:"Should children be prohibited from using social media? Prime Minister plans minimum age 14-16.", opcoes:["Promover esportes","Conscientizar sobre impactos","Fiscalizar acesso","Estabelecer idade mínima"], resposta:3, imagem:"", legenda:"" },
-      { numero:4, disciplina:"Língua Inglesa", descriptor:"Interpretar pôster (ENEM 2020).", texto:"Os recursos usados no pôster levam o leitor a refletir sobre a necessidade de:", opcoes:["Economizar água","Reciclar lixo","Preservar florestas","Reduzir emissões"], resposta:1, imagem:"https://i.ibb.co/4nC4Kscy/Captura-de-tela-2026-06-02-152118.png", legenda:"Pôster sustentabilidade" },
-      { numero:5, disciplina:"Geografia", descriptor:"Características do relevo brasileiro.", texto:"No Brasil, as principais formas de relevo são planaltos, depressões e planícies.", opcoes:["Depressões acima do nível do mar","Depressões áreas elevadas","Planaltos terrenos antigos e elevados","Planícies elevadas e erodidas"], resposta:2, imagem:"", legenda:"" },
-      { numero:6, disciplina:"Geografia", descriptor:"Processos geológicos - Cordilheira dos Andes.", texto:"A Cordilheira dos Andes formou-se pelo choque entre as placas de Nazca e Sul-Americana.", opcoes:["Forças internas (tectonismo)","Erosão eólica","Deposição marinha","Vulcanismo exclusivo"], resposta:0, imagem:"https://i.ibb.co/wNS8fSwF/Captura-de-tela-2026-06-02-160233.png", legenda:"Formação dos Andes" },
-      { numero:7, disciplina:"Biologia", descriptor:"Efeito estufa como fenômeno natural.", texto:"O efeito estufa é um fenômeno natural que mantém o planeta aquecido.", opcoes:["Apenas em centros urbanos","Natural impede calor de voltar ao espaço","Causado pela poluição","Provocado pelo homem"], resposta:1, imagem:"", legenda:"" },
-      { numero:8, disciplina:"Biologia", descriptor:"Mudanças climáticas extremas.", texto:"A mudança do clima afeta todas as regiões, com influência humana.", opcoes:["Europa e Ásia apresentam extremo calor relacionado à ação humana","América do Norte sem evidências","Dados insuficientes na América do Sul","Apenas regiões polares"], resposta:0, imagem:"", legenda:"" },
-      { numero:9, disciplina:"Filosofia", descriptor:"Legitimidade do poder soberano.", texto:"O poder soberano depende de legalidade e aceitação social.", opcoes:["Uso exclusivo da força","Aceitação social e reconhecimento moral","Imposição de normas sem consenso","Poder absoluto"], resposta:1, imagem:"", legenda:"" },
-      { numero:10, disciplina:"Filosofia", descriptor:"Concepções de violência (Aristóteles e Arendt).", texto:"Para Aristóteles violência é afastamento da razão; para Arendt, surge com fragilidade do poder.", opcoes:["Violência é inerente ao poder","Violência surge com fragilidade do poder","Ambos têm mesma visão","Violência não é inerente ao poder legítimo"], resposta:3, imagem:"", legenda:"" },
-      { numero:11, disciplina:"Língua Portuguesa", descriptor:"Função gramatical do verbo.", texto:"No trecho 'demarcam o território', o verbo 'demarcam' é:", opcoes:["De ligação","Intransitivo","Transitivo direto","Transitivo indireto"], resposta:2, imagem:"", legenda:"" },
-      { numero:12, disciplina:"História", descriptor:"Renascimento cultural.", texto:"O Renascimento valorizou o humanismo, artes e Antiguidade Clássica.", opcoes:["Autoridade da Igreja","Obediência aos reis","Ser humano, artes e valores clássicos","Negação da liberdade"], resposta:2, imagem:"", legenda:"" }
-    ],
-    2: [ // 2ª Série EM – baseado no PDF "Quiz ENSINO MÉDIO 2 SERIE"
-      { numero:1, disciplina:"Matemática", descriptor:"Gráfico de função cosseno.", texto:"Assinale a alternativa que representa graficamente a função f(x)=2cos(x+π/2).", opcoes:["A","B","C","D"], resposta:0, imagem:"", legenda:"" },
-      { numero:2, disciplina:"Matemática", descriptor:"Função exponencial y=5^x.", texto:"O gráfico que pode representar a função y=5^x é:", opcoes:["Crescente passando por (0,1)","Decrescente","Constante","Parábola"], resposta:0, imagem:"", legenda:"" },
-      { numero:3, disciplina:"Língua Inglesa", descriptor:"Interpretar cartoon (reunião).", texto:"As pessoas representadas no cartoon estão reunidas para:", opcoes:["Ensaio de peça","Leitura de pergaminho","Divisão de herança","Explicação científica"], resposta:2, imagem:"https://i.ibb.co/MxBJ5rxr/Captura-de-tela-2026-06-02-131014.png", legenda:"Cartoon herança" },
-      { numero:4, disciplina:"Língua Inglesa", descriptor:"Preocupação do cientista no cartoon.", texto:"No cartoon, o cientista apresenta preocupação sobre:", opcoes:["Mudanças climáticas","Armas biológicas","Aquecimento global","Perda de documentos"], resposta:0, imagem:"", legenda:"" },
-      { numero:5, disciplina:"Geografia", descriptor:"Identidade nacional.", texto:"A identidade nacional é construída por elementos que unem os membros de uma nação.", opcoes:["Somente língua","Somente território","Fatores culturais e históricos","Raça exclusiva"], resposta:2, imagem:"", legenda:"" },
-      { numero:6, disciplina:"Geografia", descriptor:"Conflitos geopolíticos (Rússia x Ucrânia).", texto:"A guerra entre Rússia e Ucrânia está relacionada a fatores estratégicos e blocos militares.", opcoes:["Episódio isolado","Disputas meramente territoriais","Neutralidade da OTAN","Controle de recursos e equilíbrio de poder"], resposta:3, imagem:"", legenda:"" },
-      { numero:7, disciplina:"Biologia", descriptor:"Preservação x Conservação ambiental.", texto:"A alternativa que indica corretamente os conceitos de preservação e conservação é:", opcoes:["Preservação: uso racional; Conservação: proteção integral","Preservação: proteção integral; Conservação: uso racional","Ambas iguais","Preservação: proibição total"], resposta:1, imagem:"", legenda:"" },
-      { numero:8, disciplina:"Biologia", descriptor:"Impactos das monoculturas.", texto:"Quais os principais impactos ambientais das monoculturas?", opcoes:["Aumento da biodiversidade","Esgotamento do solo e redução da biodiversidade","Melhora da água","Diminuição de pesticidas"], resposta:1, imagem:"", legenda:"" },
-      { numero:9, disciplina:"Filosofia", descriptor:"Poder e legitimidade.", texto:"A legitimidade do poder soberano está vinculada:", opcoes:["Força militar","Aceitação social e leis","Tradição familiar","Intervenção externa"], resposta:1, imagem:"", legenda:"" },
-      { numero:10, disciplina:"Filosofia", descriptor:"Violência e poder.", texto:"Para Hannah Arendt, a violência:", opcoes:["É inerente ao poder","Surge com fragilidade do poder","É sempre legítima","É justificada pelo Estado"], resposta:1, imagem:"", legenda:"" },
-      { numero:11, disciplina:"Física", descriptor:"Cálculo de velocidade de ondas.", texto:"Utilizando v=λ·f, um estudante mede comprimento de onda 0,5m e frequência 20Hz. Qual a velocidade?", opcoes:["5 m/s","10 m/s","15 m/s","20 m/s"], resposta:1, imagem:"", legenda:"" },
-      { numero:12, disciplina:"Química", descriptor:"Metais pesados e impactos.", texto:"Mercúrio e arsênio na mineração artesanal:", opcoes:["Se degradam rápido","Não afetam organismos","Acumulam no ambiente prejudicando saúde","São inofensivos"], resposta:2, imagem:"", legenda:"" }
-    ]
-  };
+  1: [ // 1ª Série EM – baseado no PDF "Quiz ENSINO MÉDIO 1 SERIE"
+    { 
+      numero: 1, 
+      disciplina: "Matemática 📚 Aula 18", 
+      descriptor: "Efetuar cálculos envolvendo potenciação e radiciação com números reais.", 
+      texto: "Sendo =", 
+      opcoes: ["4/27", "8/9", "32/27", "3","4"], 
+      resposta: 3, 
+      imagem: "https://i.ibb.co/p6zFq1yK/Captura-de-tela-2026-06-03-111801.png", 
+      legenda: "Qual é o valor de m X n ?" 
+    },
+    { 
+      numero: 2, 
+      disciplina: "Matemática 📚 Aula 08", 
+      descriptor: "Resolver situações-problema envolvendo operações com números reais, incluindo potenciação e radiciação, em contextos que empregam unidades de medida de diferentes grandezas e as conversões possíveis entre elas.", 
+      texto: "Um agricultor possui um terreno com a forma de um trapézio isósceles, cujas dimensões estão representadas na figura seguinte. Ele pretende cercar todo o perímetro do terreno utilizando estacas de madeira e arame farpado, dispondo três fios de arame entre cada par de estacas.", 
+      opcoes: ["3200 m", "6400 m", "9600 m", "960 m", "320 m"], 
+      resposta: 2, 
+      imagem: "https://i.ibb.co/WvGrGB24/Captura-de-tela-2026-06-03-113244.png", 
+      legenda: "Quantos metros de arame esse agricultor irá utilizar nessa cerca?" 
+    },
+    { 
+      numero: 3, 
+      disciplina: "Língua Inglesa 📚 Aula 07", 
+      descriptor: "Inferir o sentido de uma palavra ou expressão em um texto que trate sobre a aprendizagem da língua inglesa.", 
+      texto: "Will English remain the world’s most sought-after language?", 
+      opcoes: ["impensável.", "ocasional.", "garantido.", "obscuro.", "previsível."], 
+      resposta: 4, 
+      imagem: "https://i.ibb.co/BK4D5b1F/Captura-de-tela-2026-06-03-113622.png", 
+      legenda: "O termo em destaque 'foreseeable' pode ser entendido como" 
+    },
+    { 
+      numero: 4, 
+      disciplina: "Língua Inglesa 📚 Aula 05", 
+      descriptor: "Identificar o tema de um texto sobre o aprendizado da língua inglesa na atualidade.", 
+      texto: "English learning in Brazil", 
+      opcoes: ["da consolidação do ensino de inglês como ferramenta de comunicação efetiva no cotidiano dos estudantes.", "da priorização da oralidade e da interação em sala de aula no ensino de língua inglesa no Brasil.", "das limitações do ensino de inglês no Brasil e seus impactos na aprendizagem dos estudantes.", "do uso de métodos inovadores e recursos tecnológicos no ensino de inglês nas escolas brasileiras.", "da formação linguística voltada para a inserção acadêmica e profissional em contextos internacionais."], 
+      resposta: 2, 
+      imagem: "https://i.ibb.co/0VpFJVJ1/Captura-de-tela-2026-06-03-113847.png", 
+      legenda: "O texto aborda o tema" 
+    },
+    { 
+      numero: 5, 
+      disciplina: "Geografia 📚 Aula 03", 
+      descriptor: "Analisar as consequências das intervenções humanas na dinâmica climática, considerando seus impactos socioambientais e implicações éticas.", 
+      texto: "As cidades localizadas no interior do continente apresentam maior amplitude térmica, enquanto as áreas litorâneas têm menor variação de temperatura. Essa diferença decorre da influência dos fatores do clima, especialmente a continentalidade e a maritimidade, que regulam o ritmo de aquecimento e resfriamento do ar ao longo do dia e do ano.", 
+      opcoes: ["Ampliação de áreas verdes para favorecer a evapotranspiração.", "Expansão de grandes áreas asfaltadas e impermeabilizadas.", "Implantação de corredores ecológicos para circulação de ar.", "Criação de parques lineares próximo a rios urbanos.", "Proteção de matas ciliares em áreas de preservação."], 
+      resposta: 1, 
+      imagem: ".", 
+      legenda: "Qual prática urbana pode intensificar os efeitos da continentalidade?" 
+    },
+    { 
+      numero: 6, 
+      disciplina: "Geografia 📚 Aula 01", 
+      descriptor: "Identificar aspectos fundamentais da dinâmica climática e relacioná-los a práticas de sustentabilidade e conservação ambiental.", 
+      texto: "Mudanças na dinâmica climática têm provocado eventos extremos em diversas regiões do Brasil. Cientistas alertam que a distinção entre tempo meteorológico e clima é essencial para compreender esses fenômenos e propor soluções adequadas. O tempo refere-se às condições momentâneas da atmosfera, enquanto o clima representa os padrões atmosféricos observados ao longo de décadas.", 
+      opcoes: ["Construir sistemas de alerta sobre a aproximação de tempestades e tornados.", "Instalar estações meteorológicas para melhorar as previsões semanais do tempo.", "Desenvolver aplicativos que informem os melhores horários para atividades externas.", "Monitorar diariamente a temperatura e umidade para alertar sobre oscilações bruscas.", "Expandir áreas verdes e corredores ecológicos na região, pois regulam a temperatura regional."], 
+      resposta: 4, 
+      imagem: ".", 
+      legenda: "Considerando a diferença entre tempo e clima, qual medida contribui efetivamente para mitigar os impactos das mudanças climáticas em uma região?" 
+    },
+    { 
+      numero: 7, 
+      disciplina: "Biologia 📚 Aula 03", 
+      descriptor: "Analisar as transformações ambientais decorrentes da sucessão ecológica nos ecossistemas e biomas brasileiros.", 
+      texto: "Leia o trecho da reportagem abaixo.", 
+      opcoes: ["processo ecológico.", "sucessão ecológica.", "recuperação gradual.", "regeneração de ecossistema.", "manutenção de biodiversidade."], 
+      resposta: 1, 
+      imagem: "https://i.ibb.co/VcLw7ws3/Captura-de-tela-2026-06-03-114931.png", 
+      legenda: "A reportagem aborda a recuperação de um trecho de mata do Parque Estadual da Cantareira. Esse processo gradual de transformação do ambiente, resultante da substituição progressiva de comunidades biológicas, é chamado de:" 
+    },
+    { 
+      numero: 8, 
+      disciplina: "Biologia 📚 Aula 05", 
+      descriptor: "Relacionar os processos de fotossíntese e respiração celular ao metabolismo energético dos seres vivos.", 
+      texto: "A fotossíntese é um processo fundamental para o metabolismo energético dos seres vivos, pois possibilita a conversão da energia luminosa em energia química armazenada em moléculas orgânicas. Sabendo que esse processo se desenvolve em duas etapas principais — fase clara e fase escura —,", 
+      opcoes: ["A fase escura depende diretamente da luz solar para produzir ATP e NADPH.", "A fase escura libera oxigênio como produto, essencial para a respiração celular.", "A fase clara produz ATP e NADPH, que são utilizados na fase escura para a síntese de glicose.", "As fases clara e escura participam do metabolismo celular sem contribuir para o armazenamento de energia química.", "A fase clara ocorre no estroma do cloroplasto e é responsável pela fixação do gás carbônico para a produção de glicose."], 
+      resposta: 2, 
+      imagem: ".", 
+      legenda: "Assinale a alternativa que apresenta uma afirmação correta." 
+    },
+    { 
+      numero: 9, 
+      disciplina: "Filosofia 📚 Aula 10", 
+      descriptor: "Reconhecer a estética como um campo de investigação filosófico.", 
+      texto: "A beleza não é uma característica objetiva presente nos objetos, mas resulta da maneira como os percebemos. Para David Hume, o padrão do gosto não está nas coisas em si: ele é influenciado pela diversidade e pela subjetividade. Embora seja possível identificar princípios gerais que orientam nossas preferências estéticas, esses princípios não garantem um padrão universal.", 
+      opcoes: ["contato com obras variadas e ausência de preconceitos.", "regras fixas para garantir um padrão universal de beleza.", "critérios totalmente objetivos para determinar o que é belo.", "preferência por obras clássicas em detrimento das populares.", "centralidade nas emoções imediatas como único critério de gosto."], 
+      resposta: 1, 
+      imagem: ".", 
+      legenda: "Nesse sentido, o desenvolvimento do gosto exige" 
+    },
+    { 
+      numero: 10, 
+      disciplina: "Filosofia 📚 Aula 07", 
+      descriptor: "Distinguir diferentes recursos discursivos articulados à argumentação racional na construção de posições filosóficas.", 
+      texto: "Um estudante afirma que determinada informação é verdadeira porque foi obtida por meio de observação, verificação de fontes e análise de dados. Outro estudante analisa se os argumentos usados nessa explicação seguem regras coerentes de raciocínio e evitam contradições.", 
+      opcoes: ["metafísica e a filosofia política.", "estética e a epistemologia.", "filosofia política e a ética.", "epistemologia e a lógica.", "ética e a estética."], 
+      resposta: 3, 
+      imagem: ".", 
+      legenda: "Nessa situação, os campos da Filosofia mobilizados são, respectivamente a" 
+    },
+    { 
+      numero: 11, 
+      disciplina: "Língua Portuguesa 📚 Aula 12", 
+      descriptor: "Inferir o sentido de uma palavra ou expressão.", 
+      texto: "Leia o quadrinho e responda à questão.", 
+      opcoes: ["conotativo.", "denotativo.", "figurado.", "simbólico.", "abstrato."], 
+      resposta: 1, 
+      imagem: "https://i.ibb.co/HWT9s7c/Captura-de-tela-2026-06-03-121119.png", 
+      legenda: "No terceiro quadrinho, ao quebrar o galho, o personagem demonstra compreender o diálogo no sentido" 
+    },
+	{ 
+      numero: 12, 
+      disciplina: "Língua Portuguesa 📚 Aula 05", 
+      descriptor: "Analisar os termos constitutivos da oração (sujeito e seus modificadores, verbo e seus complementos e modificadores).", 
+      texto: "Leia o texto e responda à questão.", 
+      opcoes: ["De ligação", "Intransitivo", "Transitivo direto", "Transitivo indireto"], 
+      resposta: 3, 
+      imagem: "https://i.ibb.co/rK6BxXVp/Captura-de-tela-2026-06-03-121340.png", 
+      legenda: "No trecho “[...] os autores buscavam sua inspiração na cultura da Antiguidade greco-latina”, o sujeito da oração é" 
+    },
+	{ 
+      numero: 13, 
+      disciplina: "História 📚 Aula 05", 
+      descriptor: "Analisar as hipóteses sobre a chegada dos primeiros grupos humanos à América a partir das evidências arqueológicas disponíveis.", 
+      texto: "Analise o mapa.", 
+      opcoes: ["explicação das migrações humanas para a América depende de documentos escritos antigos.", "formulação de diferentes hipóteses foi apoiada pela análise de vestígios materiais e ambientais.", "elaboração de narrativas pré-históricas baseia-se apenas em documentos textuais.", "definição da rota de povoamento da América se apoia em consenso entre os pesquisadores.", "ocupação do continente americano ocorreu a partir do surgimento das primeiras cidades."], 
+      resposta: 1, 
+      imagem: "https://i.ibb.co/2Yp2WRTr/Captura-de-tela-2026-06-03-122037.png", 
+      legenda: "O mapa indica mais de uma rota possível para a ocupação da América, formuladas a partir de estudos arqueológicos e geográficos. Isso evidencia que a" 
+    },
+    { 
+      numero: 14, 
+      disciplina: "História 📚 Aula 03", 
+      descriptor: "Renascimento cultural.", 
+      texto: "Por meio do uso de diferentes tipologias de fontes históricas e da interdisciplinaridade, é possível afirmar que povos sem escrita também têm história. O termo “Pré-História” acaba por privilegiar apenas um tipo de civilização: a ocidental europeia. É preciso ampliar os horizontes do pensamento histórico para compreender diferentes tipos de sociedade, sem etnocentrismos ou preconceitos.", 
+      opcoes: ["considerar que apenas sociedades com escrita têm organização política e cultural.", "utilizar somente fontes escritas para garantir análises objetivas e evitar visões preconceituosas.", "reconhecer que diferentes fontes explicam sociedades diversas sem o uso de métodos científicos.", "assumir uma perspectiva que reconheça diversas formas de produção humana para além da escrita.", "substituir o termo “Pré-História” por “História Moderna” em todos os contextos americanos."], 
+      resposta: 3, 
+      imagem: ".", 
+      legenda: "Essa afirmação evidencia que a superação de uma visão preconceituosa sobre sociedades antigas depende de" 
+    },
+	{ 
+      numero: 15, 
+      disciplina: "Química 📚 Aula 04", 
+      descriptor: "Comparar modelos explicativos e determinar qual descreve de forma mais adequada determinado fenômeno.", 
+      texto: "Analise a afirmação:", 
+      opcoes: ["o átomo tem 12 prótons, 12 nêutrons e 25 elétrons, distribuídos uniformemente na massa positiva.", "o átomo tem 12 prótons, 13 nêutrons e 12 elétrons e concentração de carga positiva no núcleo.", "o átomo tem 13 prótons, 12 nêutrons e 12 elétrons, pois o número de massa determina o número de prótons.", "o átomo tem 25 prótons, 12 nêutrons e 13 elétrons, e o núcleo ocupa a maior parte do volume atômico.", "o átomo tem 12 prótons, 25 nêutrons e 12 elétrons, pois o número de massa corresponde apenas à quantidade de nêutrons presentes no núcleo."], 
+      resposta: 1, 
+      imagem: "https://i.ibb.co/mrfb2313/Captura-de-tela-2026-06-03-123102.png", 
+      legenda: "Com base nessas informações, é correto afirmar que:" 
+    },
+    { 
+      numero: 16, 
+      disciplina: "Química 📚 Aula 06", 
+      descriptor: "Comparar modelos explicativos e determinar qual descreve de forma mais adequada determinado fenômeno.", 
+      texto: "O modelo quântico representou um grande avanço em relação aos modelos de Dalton, Thomson, Rutherford e Bohr, ao estabelecer que os elétrons ocupam níveis e subníveis de energia organizados segundo a ordem energética apresentada no diagrama de Linus Pauling. Esse modelo possibilita escrever a configuração eletrônica dos elementos e compreender sua estrutura com base no comportamento dos elétrons.", 
+      opcoes: ["1s elevado a 2. 2s elevado a 2. 2p elevado a 6. 3s elevado a 2. 3p elevado a 4", "1s elevado a 2. 2s elevado a 2. 2p elevado a 6. 3s elevado a 2. 3d elevado a 4", "1s elevado a 2. 2s elevado a 2. 2p elevado a 6. 3p elevado a 6. 4s elevado a 2", "1s elevado a 2. 2s elevado a 2. 2p elevado a 6. 3s elevado a 4. 3p elevado a 2", "1s elevado a 2. 2s elevado a 2. 2p elevado a 6. 3s elevado a 2. 4s elevado a 2. 3p elevado a 2"], 
+      resposta: 0, 
+      imagem: ".", 
+      legenda: "Considerando o elemento químico enxofre (Z = 16) e utilizando exclusivamente o diagrama de Linus Pauling, assinale a alternativa que apresenta corretamente sua distribuição eletrônica." 
+    }
+  ],
+  2: [ // 2ª Série EM – baseado no PDF "Quiz ENSINO MÉDIO 2 SERIE"
+    { 
+      numero: 1, 
+      disciplina: "Matemática 📚 Aula 19", 
+      descriptor: "Determinar as soluções de uma equação exponencial.", 
+      texto: "A solução da equação exponencial é : ", 
+      opcoes: ["8", "4", "3", "2","1"], 
+      resposta: 4, 
+      imagem: "https://i.ibb.co/fYHjx7W8/Captura-de-tela-2026-06-03-124837.png", 
+      legenda: "Assinale a resposta correta:" 
+    },
+    { 
+      numero: 2, 
+      disciplina: "Matemática 📚 Aula 08", 
+      descriptor: "Resolver situações-problema envolvendo números reais representados em notação científica.", 
+      texto: "Em um laboratório de análise ambiental, um pesquisador está estudando a quantidade de oxigênio dissolvido (O2) em um pequeno aquário. Sabe-se que, em condições normais, cada molécula de O2 ocupa aproximadamente litros. O aquário contém 0,5 litro de água, e o pesquisador quer estimar quantas moléculas de O2 seriam necessárias para preencher completamente esse volume caso fosse apenas oxigênio em fase gasosa.", 
+      opcoes: ["1,8 x 10 elevado a 25", "1,8 x 10 elevado a 22", "1,25 x 10 elevado a 25", "1,25 x 10 elevado a 23", "1,25 x 10 elevado a 22"], 
+      resposta: 4, 
+      imagem: ".", 
+      legenda: "A estimativa do pesquisador do número de moléculas de O2 necessárias para ocupar 0,5 litro é de:" 
+    },
+    { 
+      numero: 3, 
+      disciplina: "Língua Inglesa 📚 Aula 03", 
+      descriptor: "Inferir o sentido de uma palavra ou expressão em um texto que trate sobre a saúde corporal.", 
+      texto: "Supplements are often seen as a safe way to boost health, but fat-soluble vitamins and minerals can build up to toxic levels in the body. We explore how much is too much, what the risks look like, and how to avoid crossing the line.", 
+      opcoes: ["utilizar suplementos alimentares sem o acompanhamento de um especialista.", "proibir o uso de polivitamínicos devido à facilidade de acesso da população.", "impedir que sejam ultrapassados os limites do uso saudável de suplementos.", "controlar a passagem, nas fronteiras, de suplementos alimentares falsificados.", "manter uma alimentação saudável para evitar a intoxicação por polivitamínicos."], 
+      resposta: 2, 
+      imagem: "https://i.ibb.co/BK4D5b1F/Captura-de-tela-2026-06-03-113622.png", 
+      legenda: "O termo em destaque – “to avoid” – foi utilizado para reforçar que é preciso" 
+    },
+    { 
+      numero: 4, 
+      disciplina: "Língua Inglesa 📚 Aula 09", 
+      descriptor: "Identificar advérbios de frequência em um contexto de alimentação saudável.", 
+      texto: "Comfort foods", 
+      opcoes: ["da consolidação do ensino de inglês como ferramenta de comunicação efetiva no cotidiano dos estudantes.", "da priorização da oralidade e da interação em sala de aula no ensino de língua inglesa no Brasil.", "das limitações do ensino de inglês no Brasil e seus impactos na aprendizagem dos estudantes.", "do uso de métodos inovadores e recursos tecnológicos no ensino de inglês nas escolas brasileiras.", "da formação linguística voltada para a inserção acadêmica e profissional em contextos internacionais."], 
+      resposta: 2, 
+      imagem: "https://i.ibb.co/PsYRpL3b/Captura-de-tela-2026-06-03-130145.png", 
+      legenda: "No texto, há palavras que delimitam a frequência com que algumas pessoas comem “Comfort food”. Uma delas, que indica que a pessoa come algo mais calórico às vezes, nem pouco nem muito, é" 
+    },
+    { 
+      numero: 5, 
+      disciplina: "Geografia 📚 Aula 01", 
+      descriptor: "Identificar padrões e tendências demográficas que influenciam a organização e o uso do território.Identificar padrões e tendências demográficas que influenciam a organização e o uso do território.", 
+      texto: "A dinâmica populacional de um território resulta da interação entre diversos fatores, como movimentos migratórios, estrutura etária e condições socioeconômicas. Em muitos países, mudanças nos comportamentos familiares, no acesso a serviços e nas oportunidades de trabalho têm alterado significativamente o perfil da população ao longo do tempo. Essas transformações influenciam tanto a composição por idade quanto a demanda por políticas públicas, que precisam se adaptar às características emergentes de cada sociedade.", 
+      opcoes: ["o aumento expressivo da fecundidade, ampliando o número de nascimentos.", "a redução da taxa de natalidade, diminuindo a proporção de jovens na população.", "o crescimento da mortalidade infantil, reduzindo a sobrevivência de crianças.", "a expansão da imigração jovem, aumentando a entrada de pessoas em idade ativa.", "a elevação do saldo migratório, intensificando a saída de determinados grupos etários."], 
+      resposta: 1, 
+      imagem: ".", 
+      legenda: "Diante disso, uma tendência demográfica que pode levar ao envelhecimento populacional é" 
+    },
+    { 
+      numero: 6, 
+      disciplina: "Geografia 📚 Aula 02", 
+      descriptor: "Relacionar fatores demográficos, culturais, econômicos, políticos, ambientais e sociais para analisar os processos de organização, produção e transformação dos territórios no Brasil e no mundo contemporâneo.", 
+      texto: "Os dados do Censo 2022 mostram que a população brasileira está distribuída de modo desigual pelo território. Enquanto a região litorânea e as grandes metrópoles apresentam alta concentração populacional, áreas do interior do Norte e do Centro-Oeste têm baixa densidade demográfica. Além disso, indicadores como saneamento básico e alfabetização variam significativamente entre as regiões, refletindo desigualdades históricas.", 
+      opcoes: ["a ausência de diferenças socioeconômicas entre Norte, Nordeste e Sudeste.", "a uniformidade no acesso à infraestrutura urbana, presente em todas as regiões.", "a elevada densidade demográfica do interior, que atrai fluxos migratórios constantes.", "o predomínio de clima tropical no país, que impede a fixação de populações no litoral.", "a maior oferta de serviços, empregos e infraestrutura nas áreas litorâneas e metropolitanas."], 
+      resposta: 4, 
+      imagem: ".", 
+      legenda: "Considerando essas informações, um fator que contribui para essa distribuição desigual da população no Brasil é" 
+    },
+    { 
+      numero: 7, 
+      disciplina: "Biologia 📚 Aula 04", 
+      descriptor: "Reconhecer os processos de divisão celular.", 
+      texto: "Durante uma aula de Biologia, o professor Mauro anotou duas frases na lousa:", 
+      opcoes: ["2 ocorre quando um tecido precisa repor células que morreram por desgaste.", "1 possibilita a produção de células com combinações genéticas diferentes entre si.", "2 está associado ao crescimento do organismo durante a fase de desenvolvimento.", "2 explica a formação de gametas em organismos que realizam reprodução sexuada.", "1 produz células com combinações genéticas diferentes entre si."], 
+      resposta: 3, 
+      imagem: "https://i.ibb.co/hRL60H7d/Captura-de-tela-2026-06-03-131231.png", 
+      legenda: "Essas frases indicam características de diferentes processos de divisão celular, sobre os quais o professor explicou que o processo:" 
+    },
+    { 
+      numero: 8, 
+      disciplina: "Biologia 📚 Aula 03", 
+      descriptor: "Relacionar a meiose à reprodução e a mitose ao crescimento, à manutenção dos tecidos e à origem de cânceres.", 
+      texto: "Durante a investigação de uma amostra de tecido epitelial, pesquisadores observaram que um pequeno grupo de células apresentava uma quantidade de divisões muito maior que o restante do tecido.", 
+      opcoes: ["estava realizando um processo normal de renovação, no qual todas as células aumentam o ritmo de divisão de maneira equilibrada.", "respondia a um estímulo temporário do ambiente, sem alteração nos mecanismos que regulam a divisão celular.", "apresentava mutações que comprometeram o controle da mitose, resultando em divisões sucessivas que iniciam a formação de um tumor.", "se dividia rapidamente porque havia atingido o limite de multiplicações e passaria a entrar em processo de desgaste celular.", "mantinha o padrão de divisão das células epiteliais saudáveis, o que não indica nenhuma mudança na regulação do ciclo celular."], 
+      resposta: 2, 
+      imagem: ".", 
+      legenda: "Esse comportamento celular indica que esse grupo de células:" 
+    },
+    { 
+      numero: 9, 
+      disciplina: "Sociologia 📚 Aula 03", 
+      descriptor: "Reconhecer a Sociologia como campo científico, identificando seus principais objetos de estudo (relações sociais, instituições, cultura, poder etc.) e conceitos fundamentais (como socialização, fato social, ação social, estrutura social etc.).", 
+      texto: "Leia a tirinha.", 
+      opcoes: ["Explicado pelas emoções momentâneas dos sujeitos.", "Determinado pelas decisões isoladas e conscientes dos indivíduos.", "Determinado por características exclusivamente biológicas e naturais.", "Externo ao indivíduo, geral na sociedade e dotado de poder de coerção.", "Resultado exclusivo das escolhas racionais dos indivíduos após muita reflexão."], 
+      resposta: 3, 
+      imagem: "https://i.ibb.co/sd2YWQG1/Captura-de-tela-2026-06-03-131945.png", 
+      legenda: "Esse comportamento, expresso na tirinha como sendo a maioria da sociedade, no pensamento de Émile Durkheim, é chamado de fato social, definido como um fenômeno que é:" 
+    },
+    { 
+      numero: 10, 
+      disciplina: "Sociologia 📚 Aula 04", 
+      descriptor: "Reconhecer a Sociologia como campo científico, identificando seus principais objetos de estudo (relações sociais, instituições, cultura, poder etc.) e conceitos fundamentais (como socialização, fato social, ação social, estrutura social etc.).", 
+      texto: "De acordo com a perspectiva de Émile Durkheim, a Sociologia tem como objetivo compreender como a sociedade funciona, analisando as formas coletivas de agir, pensar e sentir que orientam o comportamento dos indivíduos. Essas formas são transmitidas pelas instituições sociais, como a família, a escola e a religião, garantindo a organização e a coesão da vida social.", 
+      opcoes: ["Estuda os fatos sociais e explica o funcionamento da sociedade.", "Explica o comportamento humano a partir de fatores biológicos.", "Compreende a sociedade como resultado direto das vontades individuais.", "Analisa as escolhas individuais feitas, independentemente das influências sociais, pelas pessoas.", "Investiga os conflitos econômicos entre as classes sociais como resultado das ações individuais."], 
+      resposta: 0, 
+      imagem: ".", 
+      legenda: "A partir desse entendimento, a Sociologia, para Durkheim, é a ciência que:" 
+    },
+    { 
+      numero: 11, 
+      disciplina: "Língua Portuguesa 📚 Aula 15", 
+      descriptor: "Identificar a finalidade de textos de diferentes gêneros.", 
+      texto: "Leia o texto e responda à questão.", 
+      opcoes: ["reportagem, pois busca informar um fato de interesse público.", "conto, pois narra uma história em torno de um acontecimento.", "resenha, pois faz uma análise crítica de produção artística.", "instrução, pois mostra orientações para realizar uma tarefa.", "resumo, pois sintetiza uma pesquisa de maneira concisa."], 
+      resposta: 4, 
+      imagem: "https://i.ibb.co/qM9qXS6j/Captura-de-tela-2026-06-03-132742.png", 
+      legenda: "Considerando o seu objetivo, o texto pode ser caracterizado como um(a)" 
+    },
+	{ 
+      numero: 12, 
+      disciplina: "Língua Portuguesa 📚 Aula 01", 
+      descriptor: "Reconhecer diferentes formas de tratar uma informação na comparação de textos que tratam do mesmo tema, em função das condições em que ele foi produzido e daquelas em que será recebido.", 
+      texto: "Comparando os textos I e II,", 
+      opcoes: ["o texto I caracteriza-se pela linguagem poética que provoca emoções.", "o texto II tem a finalidade de mostrar uma realidade de origem animal.", "o texto II usa uma linguagem subjetiva, e o texto I uma linguagem direta.", "os textos I e II têm a intenção de denunciar uma atividade inusitada.", "os textos I e II usam o mesmo recurso estilístico para relatar uma condição."], 
+      resposta: 2, 
+      imagem: "https://i.ibb.co/qYCcp8J4/Captura-de-tela-2026-06-03-133054.png", 
+      legenda: "é correto afirmar que :" 
+    },
+	{ 
+      numero: 13, 
+      disciplina: "História 📚 Aula 05", 
+      descriptor: "Analisar as hipóteses sobre a chegada dos primeiros grupos humanos à América a partir das evidências arqueológicas disponíveis.", 
+      texto: "Analise o mapa.", 
+      opcoes: ["explicação das migrações humanas para a América depende de documentos escritos antigos.", "formulação de diferentes hipóteses foi apoiada pela análise de vestígios materiais e ambientais.", "elaboração de narrativas pré-históricas baseia-se apenas em documentos textuais.", "definição da rota de povoamento da América se apoia em consenso entre os pesquisadores.", "ocupação do continente americano ocorreu a partir do surgimento das primeiras cidades."], 
+      resposta: 1, 
+      imagem: "https://i.ibb.co/2Yp2WRTr/Captura-de-tela-2026-06-03-122037.png", 
+      legenda: "O mapa indica mais de uma rota possível para a ocupação da América, formuladas a partir de estudos arqueológicos e geográficos. Isso evidencia que a" 
+    },
+    { 
+      numero: 14, 
+      disciplina: "História 📚 Aula 03", 
+      descriptor: "Renascimento cultural.", 
+      texto: "Por meio do uso de diferentes tipologias de fontes históricas e da interdisciplinaridade, é possível afirmar que povos sem escrita também têm história. O termo “Pré-História” acaba por privilegiar apenas um tipo de civilização: a ocidental europeia. É preciso ampliar os horizontes do pensamento histórico para compreender diferentes tipos de sociedade, sem etnocentrismos ou preconceitos.", 
+      opcoes: ["considerar que apenas sociedades com escrita têm organização política e cultural.", "utilizar somente fontes escritas para garantir análises objetivas e evitar visões preconceituosas.", "reconhecer que diferentes fontes explicam sociedades diversas sem o uso de métodos científicos.", "assumir uma perspectiva que reconheça diversas formas de produção humana para além da escrita.", "substituir o termo “Pré-História” por “História Moderna” em todos os contextos americanos."], 
+      resposta: 3, 
+      imagem: ".", 
+      legenda: "Essa afirmação evidencia que a superação de uma visão preconceituosa sobre sociedades antigas depende de" 
+    },
+	{ 
+      numero: 15, 
+      disciplina: "Química 📚 Aula 04", 
+      descriptor: "Comparar modelos explicativos e determinar qual descreve de forma mais adequada determinado fenômeno.", 
+      texto: "Analise a afirmação:", 
+      opcoes: ["o átomo tem 12 prótons, 12 nêutrons e 25 elétrons, distribuídos uniformemente na massa positiva.", "o átomo tem 12 prótons, 13 nêutrons e 12 elétrons e concentração de carga positiva no núcleo.", "o átomo tem 13 prótons, 12 nêutrons e 12 elétrons, pois o número de massa determina o número de prótons.", "o átomo tem 25 prótons, 12 nêutrons e 13 elétrons, e o núcleo ocupa a maior parte do volume atômico.", "o átomo tem 12 prótons, 25 nêutrons e 12 elétrons, pois o número de massa corresponde apenas à quantidade de nêutrons presentes no núcleo."], 
+      resposta: 1, 
+      imagem: "https://i.ibb.co/mrfb2313/Captura-de-tela-2026-06-03-123102.png", 
+      legenda: "Com base nessas informações, é correto afirmar que:" 
+    },
+    { 
+      numero: 16, 
+      disciplina: "Química 📚 Aula 06", 
+      descriptor: "Comparar modelos explicativos e determinar qual descreve de forma mais adequada determinado fenômeno.", 
+      texto: "O modelo quântico representou um grande avanço em relação aos modelos de Dalton, Thomson, Rutherford e Bohr, ao estabelecer que os elétrons ocupam níveis e subníveis de energia organizados segundo a ordem energética apresentada no diagrama de Linus Pauling. Esse modelo possibilita escrever a configuração eletrônica dos elementos e compreender sua estrutura com base no comportamento dos elétrons.", 
+      opcoes: ["1s elevado a 2. 2s elevado a 2. 2p elevado a 6. 3s elevado a 2. 3p elevado a 4", "1s elevado a 2. 2s elevado a 2. 2p elevado a 6. 3s elevado a 2. 3d elevado a 4", "1s elevado a 2. 2s elevado a 2. 2p elevado a 6. 3p elevado a 6. 4s elevado a 2", "1s elevado a 2. 2s elevado a 2. 2p elevado a 6. 3s elevado a 4. 3p elevado a 2", "1s elevado a 2. 2s elevado a 2. 2p elevado a 6. 3s elevado a 2. 4s elevado a 2. 3p elevado a 2"], 
+      resposta: 0, 
+      imagem: ".", 
+      legenda: "Considerando o elemento químico enxofre (Z = 16) e utilizando exclusivamente o diagrama de Linus Pauling, assinale a alternativa que apresenta corretamente sua distribuição eletrônica." 
+    }
+  ]
+};
 
   // ==================== LISTA DE ESCOLAS ====================
   const escolasOficiais = ["ADAIL JARBAS DUCLOS","AFONSO MORENO","ALADINO POLON","ALBERTO GRAF CAPITAO","ALBINO FIORE","ANA MARIA GARRIDO ORLANDIN PROFA","APARECIDO ROBERTO TONELLOTTI PROFESSOR","ARMANDO SESTINI","ARTHUR WEINGRILL","AZEVEDO SOARES","BELEM DA SERRA","BENEDITO APARECIDO TAVARES PROF","BUENO DE AZEVEDO FILHO PROF","CARLOS AUGUSTO DE PADUA FLEURY PROF","DOMINGOS CAMBIAGHI PROF","DR. MARIO TOLEDO DE MORAES","ELCIO JOSE PEREIRA COTRIM PROF","FRANCISCO GONCALVES VIEIRA PROF","ISAIAS LUIZ MATIAZZO","JARDIM ALEGRIA II","JARDIM DAS ROSAS","JOAQUIM MARQUES DA SILVA SOBRINHO TTE","JOSE CARLOS DA SILVA JUNIOR","JOSE DE BARROS MARTINS EDITOR","JOSE PARADA PROFESSOR","MARIA ZEZA GOMES DE OLIVEIRA","PAULO DUARTE","PEDRO LELIS DE SOUZA PREFEITO","ULYSSES SANCHES RAMIRES PROF","WALTER RIBAS DE ANDRADE PROF EE"];
@@ -397,7 +693,7 @@
       <div class="question-descriptor">📌 ${escapeHtml(q.disciplina)} - ${escapeHtml(q.descriptor)}</div>
       <div class="question-text">${escapeHtml(q.texto)}</div>`;
     if(q.imagem && q.imagem.trim()) {
-      html += `<div style="text-align:center"><img src="${q.imagem}" class="question-image" onerror="this.style.display='none'"><div class="legenda-imagem" style="font-size:0.8rem; color:#2c3e66">${escapeHtml(q.legenda||'')}</div></div>`;
+      html += `<div style="text-align:center"><img src="${q.imagem}" class="question-image" onerror="this.style.display='none'"><div class="legenda-imagem" style="font-size:1.8rem; color:#ff0000">${escapeHtml(q.legenda||'')}</div></div>`;
     }
     html += `<div class="option-group">`;
     q.opcoes.forEach((op, idx) => {
